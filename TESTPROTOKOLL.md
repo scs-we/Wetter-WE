@@ -1,28 +1,36 @@
 # Testprotokoll Wetter-WE 1.1
 
-## Automatische Prüfungen
+## Automatische Projektprüfung
+
+`python3 tools/validate_project.py` prüft unter anderem:
 
 - XML-Syntax aller Ressourcen und des Manifests
-- jede `@string`, `@color`, `@drawable`, `@layout`, `@xml`, `@style`-Referenz auf vorhandene Definition
-- jede Java-`R.*`-Referenz auf vorhandene Definition
-- IDs zwischen Java, Layout und Widget
-- Manifest-Klassen auf vorhandene Java-Dateien
-- Android-12-Anforderung `android:exported`
-- Netzwerkberechtigungen
-- verbotene Dimensionswerte wie `minHeight="match_parent"`
-- Paketname, Version, SDK-Stufen, Workflow und Signaturdatei
+- jede XML- und Java-Ressourcenreferenz
+- eindeutige IDs und übereinstimmende Java-Pakete/Pfade
+- Manifest-Klassen und `android:exported`
+- Internet- und Netzwerkberechtigungen
+- zulässige Dimensionswerte
+- Paketname, Version, SDK-Stufen, Java 17, Signatur und Workflow
+- genau ein Widget-Layout und genau eine Widget-Provider-Konfiguration
+- Forecast-IDs für fünf Stunden und fünf Tage
 
-Ausführen mit:
+## GitHub-Actions-Build
 
-```bash
-python3 tools/validate_project.py
-```
+Der Workflow führt in dieser Reihenfolge aus:
 
-## Gerätetest
+1. Projektvorprüfung
+2. `:app:lintDebug`
+3. `:app:assembleDebug`
+4. Signaturprüfung mit `apksigner`
+5. APK-Metadatenprüfung mit `aapt2`
+6. Upload des APK-Artefakts
 
-1. APK auf dem Galaxy S24 installieren.
-2. App öffnen und einen Ort suchen.
-3. Prüfen: aktuelles Wetter, Stundenliste, 5-Tage-Liste.
-4. Widget hinzufügen und prüfen, ob Ort/Temperatur erscheinen.
+## Empfohlener Gerätetest
+
+1. APK auf einem Android-Gerät installieren und die App öffnen.
+2. Einen Ort suchen; aktuelles Wetter, Stundenliste und 5-Tage-Liste prüfen.
+3. Das Widget hinzufügen und auf ausreichende Höhe ziehen.
+4. Prüfen: Ort, aktuelles Wetter, fünf Stunden und fünf Tageszeilen werden angezeigt.
 5. Widget antippen; die App muss sich öffnen.
-6. WLAN/Mobilfunk kurz deaktivieren; zuletzt gespeicherter Widget-Stand muss sichtbar bleiben.
+6. Eine neue Stadt in der App laden; das Widget muss danach denselben Ort zeigen.
+7. Netzwerk deaktivieren und Widget aktualisieren lassen; der letzte erfolgreiche Stand muss sichtbar bleiben.

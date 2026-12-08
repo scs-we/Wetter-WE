@@ -3,59 +3,178 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_gradient"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:padding="16dp">
-
-    <TextView
-        android:id="@+id/widget_icon"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:contentDescription="@string/weather_icon_description"
-        android:text="☀"
-        android:textColor="@color/white"
-        android:textSize="48sp" />
+    android:background="@drawable/bg_widget"
+    android:orientation="vertical"
+    android:padding="12dp">
 
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <TextView
-            android:id="@+id/widget_city"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/default_city"
-            android:textColor="@color/white_90"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/widget_temperature"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/test_temperature"
+            android:id="@+id/widget_icon"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/weather_icon_description"
+            android:gravity="center"
+            android:text="☀"
             android:textColor="@color/white"
-            android:textSize="34sp"
-            android:textStyle="bold" />
+            android:textSize="36sp" />
 
-        <TextView
-            android:id="@+id/widget_forecast"
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_city"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/default_city"
+                android:textColor="@color/white"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widget_description"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/test_forecast_short"
+                android:textColor="@color/white_90"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/test_forecast_short"
-            android:textColor="@color/white_90"
-            android:textSize="15sp" />
+            android:gravity="end"
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/widget_updated"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/ready"
-            android:textColor="@color/white_90"
-            android:textSize="11sp" />
+            <TextView
+                android:id="@+id/widget_temperature"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/test_temperature"
+                android:textColor="@color/white"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widget_updated"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="@string/ready"
+                android:textColor="@color/white_90"
+                android:textSize="9sp" />
+        </LinearLayout>
     </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="5dp"
+        android:layout_marginBottom="5dp"
+        android:background="@color/white_18"
+        android:text="" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_hourly_title"
+        android:textColor="@color/white_90"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+            <TextView android:id="@+id/widget_hour_1_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/white_90" android:textSize="10sp" />
+            <TextView android:id="@+id/widget_hour_1_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="·" android:textColor="@color/white" android:textSize="18sp" />
+            <TextView android:id="@+id/widget_hour_1_temperature" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--°" android:textColor="@color/white" android:textSize="11sp" android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+            <TextView android:id="@+id/widget_hour_2_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/white_90" android:textSize="10sp" />
+            <TextView android:id="@+id/widget_hour_2_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="·" android:textColor="@color/white" android:textSize="18sp" />
+            <TextView android:id="@+id/widget_hour_2_temperature" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--°" android:textColor="@color/white" android:textSize="11sp" android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+            <TextView android:id="@+id/widget_hour_3_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/white_90" android:textSize="10sp" />
+            <TextView android:id="@+id/widget_hour_3_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="·" android:textColor="@color/white" android:textSize="18sp" />
+            <TextView android:id="@+id/widget_hour_3_temperature" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--°" android:textColor="@color/white" android:textSize="11sp" android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+            <TextView android:id="@+id/widget_hour_4_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/white_90" android:textSize="10sp" />
+            <TextView android:id="@+id/widget_hour_4_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="·" android:textColor="@color/white" android:textSize="18sp" />
+            <TextView android:id="@+id/widget_hour_4_temperature" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--°" android:textColor="@color/white" android:textSize="11sp" android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+            <TextView android:id="@+id/widget_hour_5_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/white_90" android:textSize="10sp" />
+            <TextView android:id="@+id/widget_hour_5_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="·" android:textColor="@color/white" android:textSize="18sp" />
+            <TextView android:id="@+id/widget_hour_5_temperature" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--°" android:textColor="@color/white" android:textSize="11sp" android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="5dp"
+        android:layout_marginBottom="5dp"
+        android:background="@color/white_18"
+        android:text="" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_daily_title"
+        android:textColor="@color/white_90"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+
+    <TextView android:id="@+id/widget_day_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:text="Heute   ·   --° / --°" android:textColor="@color/white" android:textSize="12sp" />
+    <TextView android:id="@+id/widget_day_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:maxLines="1" android:text="Morgen   ·   --° / --°" android:textColor="@color/white" android:textSize="12sp" />
+    <TextView android:id="@+id/widget_day_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:maxLines="1" android:text="Tag 3   ·   --° / --°" android:textColor="@color/white" android:textSize="12sp" />
+    <TextView android:id="@+id/widget_day_4" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:maxLines="1" android:text="Tag 4   ·   --° / --°" android:textColor="@color/white" android:textSize="12sp" />
+    <TextView android:id="@+id/widget_day_5" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:maxLines="1" android:text="Tag 5   ·   --° / --°" android:textColor="@color/white" android:textSize="12sp" />
 </LinearLayout>

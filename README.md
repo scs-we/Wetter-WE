@@ -1,19 +1,32 @@
-# Wetter-WE 1.1 – korrigierte Testversion
+# Wetter-WE 1.1
 
-Diese Version ersetzt den unvollständigen Stand vollständig. Sie enthält eine startbare Android-App, ein Homescreen-Widget, Open-Meteo-Wetterdaten, Ortssuche, einen 24-Stunden-Verlauf und eine 5-Tage-Vorschau.
+Android-Wetter-App mit Homescreen-Widget und Wetterdaten von Open-Meteo.
 
-## Wichtig vor dem Upload
+## Funktionsumfang
 
-Den bisherigen Repository-Inhalt vollständig ersetzen, damit keine alten Dateien übrig bleiben. Der Ordner `.github` muss mit hochgeladen werden.
+- unveränderte Ortssuche und Open-Meteo-Abfrage der vorhandenen App
+- aktuelles Wetter in App und Widget
+- 24-Stunden-Verlauf und 5-Tage-Vorschau in der App
+- fünf direkt aufeinanderfolgende Stunden und die vollständige 5-Tage-Vorschau im Widget
+- persistente Widget-Daten: Der letzte erfolgreiche Stand bleibt bei Netzwerkfehlern sichtbar
+- automatische Widget-Aktualisierung alle 30 Minuten; Antippen öffnet die App
 
-## Build in GitHub
+## Konsistenter Projektstand
 
-Nach dem Upload startet **Wetter-WE 1.1 APK** automatisch. Bei Erfolg liegt unter **Artifacts** die Datei `Wetter-WE-1.1-APK`.
+Es gibt genau ein Java-Paket (`com.softstar.wetterwe`), einen Widget-Provider, ein Widget-Layout (`widget_wetter.xml`) und eine Provider-Konfiguration (`wetter_widget_info.xml`). Die alten parallelen Dateien `widget_weather.xml` und `weather_widget_info.xml` wurden entfernt.
+
+## Lokale Vorprüfung
+
+```bash
+python3 tools/validate_project.py
+```
+
+## Build in GitHub Actions
+
+Nach einem Push auf `main` startet **Wetter-WE 1.1 APK**. Der Workflow führt Projektprüfung, Android Lint und Debug-Build aus, prüft die APK-Signatur sowie das APK-Metadatenformat und veröffentlicht das Artefakt `Wetter-WE-1.1-APK`.
 
 ## Installation
 
-Falls Android die Aktualisierung der alten 1.0 wegen einer anderen Signatur ablehnt, die alte Testversion einmal deinstallieren. Ab dieser 1.1-Version bleibt die Signatur durch `signing/wetter-we-test.jks` stabil.
+Falls Android eine Aktualisierung wegen einer abweichenden Signatur ablehnt, die ältere Testversion einmal deinstallieren. Version 1.1 verwendet weiterhin den im Projekt enthaltenen stabilen Testschlüssel.
 
-## Sicherheitshinweis
-
-Der enthaltene Schlüssel ist ausschließlich ein öffentlicher Testschlüssel. Er darf nicht für eine produktiv verteilte App verwendet werden.
+> Der Schlüssel in `signing/wetter-we-test.jks` ist ausschließlich für Tests bestimmt und darf nicht für eine produktiv verteilte App verwendet werden.

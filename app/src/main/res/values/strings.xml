@@ -19,6 +19,8 @@
     <string name="weather_icon_description">Wettersymbol</string>
     <string name="test_forecast_short">Heute sonnig</string>
     <string name="test_temperature">21 °C</string>
-    <string name="widget_updated">Stand %1$s Uhr · Antippen zum Öffnen</string>
+    <string name="widget_updated">Stand %1$s</string>
+    <string name="widget_hourly_title">Stündlicher Verlauf</string>
+    <string name="widget_daily_title">5-Tage-Vorschau</string>
     <string name="widget_description">Wetter-WE Widget</string>
 </resources>

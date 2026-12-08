@@ -175,6 +175,9 @@ checks = {
     "targetSdk 35": "targetSdk",
     "JavaVersion.VERSION_17": "Java 17",
     "wetter-we-test.jks": "fester Test-Signaturschlüssel",
+    "keyAlias 'wetter-we-test'": "Alias des Test-Signaturschlüssels",
+    "storePassword 'wetterwe-test-only'": "Store-Kennwort des Test-Signaturschlüssels",
+    "keyPassword 'wetterwe-test-only'": "Schlüssel-Kennwort des Test-Signaturschlüssels",
 }
 for needle, description in checks.items():
     if needle not in app_gradle:
@@ -185,13 +188,35 @@ if workflow_path.is_file():
     workflow = workflow_path.read_text(encoding="utf-8")
     for needle in (
         "actions/checkout@v5", "actions/setup-java@v5", "android-actions/setup-android@v4",
-        "gradle-version: '8.13'", "platforms;android-35", "python3 tools/validate_project.py",
-        "gradle :app:clean :app:assembleDebug", "apksigner", "aapt2", "actions/upload-artifact@v4",
+        "gradle-version: '8.11.1'", "platforms;android-35", "python3 tools/validate_project.py",
+        "keytool -list -v", "gradle :app:clean :app:lintDebug :app:assembleDebug",
+        "apksigner", "aapt2", "actions/upload-artifact@v4",
     ):
         if needle not in workflow:
             fail(f"Workflow-Baustein fehlt: {needle}")
     if re.search(r"^\s*branches:\s*\[\s*main\s*\]", workflow, re.MULTILINE) is None:
         fail("Workflow reagiert nicht auf main")
+
+
+# Only one authoritative widget implementation may remain in the project.
+obsolete_widget_files = [
+    RES / "layout/widget_weather.xml",
+    RES / "xml/weather_widget_info.xml",
+]
+for path in obsolete_widget_files:
+    if path.exists():
+        fail(f"Veraltete parallele Widget-Datei vorhanden: {path.relative_to(ROOT)}")
+
+widget_layout = RES / "layout/widget_wetter.xml"
+if widget_layout.is_file():
+    widget_text = widget_layout.read_text(encoding="utf-8")
+    expected_widget_ids = {
+        "widget_description", "widget_hour_1_time", "widget_hour_5_temperature",
+        "widget_day_1", "widget_day_5",
+    }
+    for widget_id in expected_widget_ids:
+        if f"@+id/{widget_id}" not in widget_text:
+            fail(f"Widget-Forecast-ID fehlt: {widget_id}")
 
 # Non-fatal hygiene checks.
 for path in ROOT.rglob("*"):
