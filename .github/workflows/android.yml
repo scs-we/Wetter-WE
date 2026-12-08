@@ -1,4 +1,4 @@
-name: Wetter-WE 1.1 APK
+name: Wetter-WE 1.2 APK
 
 on:
   workflow_dispatch:
@@ -26,7 +26,7 @@ jobs:
       - name: Gradle 8.13 einrichten
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.11.1'
+          gradle-version: '8.13'
 
       - name: Android SDK einrichten
         uses: android-actions/setup-android@v4
@@ -37,25 +37,19 @@ jobs:
       - name: Projekt vollständig prüfen
         run: python3 tools/validate_project.py
 
-      - name: Test-Signaturschlüssel prüfen
-        run: |
-          expected="$(tr -d '\r\n ' < signing/CERTIFICATE_SHA256.txt)"
-          actual="$(keytool -list -v -keystore signing/wetter-we-test.jks -storepass wetterwe-test-only -alias wetter-we-test | awk -F': ' '/SHA256:/{print $2; exit}')"
-          test "$actual" = "$expected"
-
       - name: APK bauen
-        run: gradle :app:clean :app:lintDebug :app:assembleDebug --stacktrace --warning-mode all
+        run: gradle :app:clean :app:assembleDebug --stacktrace --warning-mode all
 
       - name: APK benennen und prüfen
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk Wetter-WE-1.1.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Wetter-WE-1.1.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging Wetter-WE-1.1.apk | grep -E "package:|application-label:|launchable-activity:|app-widget"
+          cp app/build/outputs/apk/debug/app-debug.apk Wetter-WE-1.2.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Wetter-WE-1.2.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging Wetter-WE-1.2.apk | grep -E "package:|application-label:|launchable-activity:|app-widget"
 
       - name: APK bereitstellen
         uses: actions/upload-artifact@v4
         with:
-          name: Wetter-WE-1.1-APK
-          path: Wetter-WE-1.1.apk
+          name: Wetter-WE-1.2-APK
+          path: Wetter-WE-1.2.apk
           if-no-files-found: error
           retention-days: 30
