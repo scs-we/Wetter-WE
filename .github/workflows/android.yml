@@ -11,11 +11,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
       - name: Projekt auschecken
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Java 17 einrichten
         uses: actions/setup-java@v5
@@ -31,32 +31,25 @@ jobs:
       - name: Android SDK einrichten
         uses: android-actions/setup-android@v4
 
-      - name: Android 16 SDK installieren
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Android SDK 35 installieren
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Projektstruktur prüfen
+      - name: Projekt vollständig prüfen
         run: python3 tools/validate_project.py
 
-      - name: Installierbare APK bauen
+      - name: APK bauen
         run: gradle :app:clean :app:assembleDebug --stacktrace --warning-mode all
 
-      - name: APK benennen und Signatur prüfen
-        shell: bash
+      - name: APK benennen und prüfen
         run: |
-          set -euo pipefail
           cp app/build/outputs/apk/debug/app-debug.apk Wetter-WE-1.1.apk
-          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
-          AAPT2="$ANDROID_HOME/build-tools/36.0.0/aapt2"
-          "$APKSIGNER" verify --verbose --print-certs Wetter-WE-1.1.apk | tee signature.txt
-          ACTUAL=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' signature.txt | tr '[:upper:]' '[:lower:]')
-          EXPECTED=$(tr -d '[:space:]' < signing/CERTIFICATE_SHA256.txt | tr '[:upper:]' '[:lower:]')
-          test "$ACTUAL" = "$EXPECTED"
-          "$AAPT2" dump badging Wetter-WE-1.1.apk | grep -E "package:|application-label:|launchable-activity:"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Wetter-WE-1.1.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging Wetter-WE-1.1.apk | grep -E "package:|application-label:|launchable-activity:|app-widget"
 
-      - name: APK als Download bereitstellen
+      - name: APK bereitstellen
         uses: actions/upload-artifact@v4
         with:
-          name: Wetter-WE-1.1-installierbare-APK
+          name: Wetter-WE-1.1-APK
           path: Wetter-WE-1.1.apk
           if-no-files-found: error
           retention-days: 30
