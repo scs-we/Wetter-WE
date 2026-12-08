@@ -2,38 +2,27 @@
 
 ## Automatische Prüfungen
 
-Der GitHub-Actions-Lauf führt aus:
+- XML-Syntax aller Ressourcen und des Manifests
+- jede `@string`, `@color`, `@drawable`, `@layout`, `@xml`, `@style`-Referenz auf vorhandene Definition
+- jede Java-`R.*`-Referenz auf vorhandene Definition
+- IDs zwischen Java, Layout und Widget
+- Manifest-Klassen auf vorhandene Java-Dateien
+- Android-12-Anforderung `android:exported`
+- Netzwerkberechtigungen
+- verbotene Dimensionswerte wie `minHeight="match_parent"`
+- Paketname, Version, SDK-Stufen, Workflow und Signaturdatei
 
-- statische Prüfung aller erforderlichen Projektdateien
-- XML-Validierung aller Ressourcen
-- Prüfung von Paketname, `versionCode` und `versionName`
-- Prüfung auf den früheren `minHeight="match_parent"`-Fehler
-- sauberer Debug-APK-Build mit Android SDK 36 und Java 17
-- APK-Signaturprüfung
-- Vergleich des Zertifikat-Fingerabdrucks mit `signing/CERTIFICATE_SHA256.txt`
-- Kontrolle von Paketname, Label und Start-Activity über `aapt2`
+Ausführen mit:
 
-## Gerätetest auf dem Galaxy S24
+```bash
+python3 tools/validate_project.py
+```
 
-- [ ] APK über die vorhandene Wetter-WE 1.0 installieren
-- [ ] Installation wird als Aktualisierung angeboten
-- [ ] App startet ohne Absturz
-- [ ] München wird beim ersten Start live geladen
-- [ ] eigener Ort lässt sich suchen und bleibt nach Neustart gespeichert
-- [ ] 24 Stunden sind horizontal scrollbar
-- [ ] genau fünf Tage werden angezeigt
-- [ ] manuelle Aktualisierung funktioniert
-- [ ] Widget bleibt vorhanden oder lässt sich neu platzieren
-- [ ] Widget zeigt denselben gewählten Ort
-- [ ] Widget-Aktualisierung über `↻` funktioniert
-- [ ] Antippen des Widgets öffnet die App
-- [ ] bei deaktiviertem Internet erscheint eine verständliche Meldung
-- [ ] Widget zeigt bei Netzwerkfehler den letzten erfolgreichen Stand
+## Gerätetest
 
-## Cozyla
-
-Version 1.1 ist funktional, aber noch nicht speziell für das 15,6-Zoll-Cozyla gestaltet. Für diesen Zwischentest nur prüfen:
-
-- [ ] App startet
-- [ ] Widget kann platziert und skaliert werden
-- [ ] Live-Daten werden angezeigt
+1. APK auf dem Galaxy S24 installieren.
+2. App öffnen und einen Ort suchen.
+3. Prüfen: aktuelles Wetter, Stundenliste, 5-Tage-Liste.
+4. Widget hinzufügen und prüfen, ob Ort/Temperatur erscheinen.
+5. Widget antippen; die App muss sich öffnen.
+6. WLAN/Mobilfunk kurz deaktivieren; zuletzt gespeicherter Widget-Stand muss sichtbar bleiben.

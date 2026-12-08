@@ -1,15 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Wetter-WE</string>
-    <string name="widget_description">Live-Wetter für die gewählte Stadt</string>
-    <string name="city_hint">Stadt oder Ort eingeben</string>
-    <string name="search">Stadt wählen</string>
-    <string name="refresh">Aktualisieren</string>
-    <string name="hourly_title">Stündlicher Verlauf</string>
-    <string name="daily_title">5-Tage-Vorschau</string>
+    <string name="screen_title">Wetter-WE 1.1</string>
+    <string name="city_hint">Ort eingeben, z. B. München</string>
+    <string name="search">Wetter laden</string>
     <string name="loading">Wetterdaten werden geladen …</string>
-    <string name="source_note">Live-Daten: Open-Meteo</string>
+    <string name="ready">Bereit</string>
+    <string name="default_city">München</string>
+    <string name="enter_city_error">Bitte mindestens zwei Zeichen für den Ort eingeben.</string>
+    <string name="unknown_error">Unbekannter Fehler</string>
+    <string name="load_error">Laden fehlgeschlagen: %1$s</string>
+    <string name="updated_at">Aktualisiert um %1$s Uhr</string>
+    <string name="current_details">%1$s · gefühlt %2$.0f °C · Wind %3$.0f km/h</string>
+    <string name="hourly_title">Nächste 24 Stunden</string>
+    <string name="daily_title">5-Tage-Vorschau</string>
+    <string name="hourly_item">%1$s   %2$s   %3$.0f °C</string>
+    <string name="daily_item">%1$s   %2$s   %3$.0f / %4$.0f °C</string>
     <string name="weather_icon_description">Wettersymbol</string>
     <string name="test_forecast_short">Heute sonnig</string>
     <string name="test_temperature">21 °C</string>
+    <string name="widget_updated">Stand %1$s Uhr · Antippen zum Öffnen</string>
+    <string name="widget_description">Wetter-WE Widget</string>
 </resources>

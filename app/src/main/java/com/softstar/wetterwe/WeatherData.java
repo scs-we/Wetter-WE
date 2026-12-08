@@ -3,35 +3,19 @@ package com.softstar.wetterwe;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class WeatherData {
-    public String city;
-    public String country;
-    public String timezone;
-    public double latitude;
-    public double longitude;
-    public double currentTemperature;
-    public double apparentTemperature;
-    public double windSpeed;
-    public int currentCode;
-    public boolean isDay;
-    public String currentTime;
-    public final List<Hourly> hourly = new ArrayList<>();
-    public final List<Daily> daily = new ArrayList<>();
-
-    public static final class Hourly {
-        public String time;
-        public double temperature;
-        public int code;
-        public int precipitationProbability;
-    }
-
-    public static final class Daily {
-        public String date;
-        public double high;
-        public double low;
-        public int code;
-        public int precipitationProbability;
-        public String sunrise;
-        public String sunset;
-    }
+final class WeatherData {
+    String city;
+    double latitude;
+    double longitude;
+    double temperature;
+    double apparentTemperature;
+    double windSpeed;
+    int weatherCode;
+    final List<String> hourlyTimes = new ArrayList<>();
+    final List<Double> hourlyTemperatures = new ArrayList<>();
+    final List<Integer> hourlyCodes = new ArrayList<>();
+    final List<String> dailyDates = new ArrayList<>();
+    final List<Double> dailyMax = new ArrayList<>();
+    final List<Double> dailyMin = new ArrayList<>();
+    final List<Integer> dailyCodes = new ArrayList<>();
 }

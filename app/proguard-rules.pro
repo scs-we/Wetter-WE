@@ -1,1 +1,1 @@
-# No shrinking is enabled for version 1.1.
+# Keine externen Bibliotheken; für die Testversion ist keine Sonderregel nötig.

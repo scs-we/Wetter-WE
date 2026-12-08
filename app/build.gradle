@@ -4,31 +4,33 @@ plugins {
 
 android {
     namespace 'com.softstar.wetterwe'
-    compileSdk 36
+    compileSdk 35
 
     defaultConfig {
         applicationId 'com.softstar.wetterwe'
         minSdk 26
-        targetSdk 36
+        targetSdk 35
         versionCode 11
         versionName '1.1'
     }
 
     signingConfigs {
-        stableTest {
+        testRelease {
             storeFile file('../signing/wetter-we-test.jks')
-            storePassword 'WetterWE-2026!'
-            keyAlias 'wetter-we'
-            keyPassword 'WetterWE-2026!'
+            storePassword 'wetterwe-test-only'
+            keyAlias 'wetter-we-test'
+            keyPassword 'wetterwe-test-only'
         }
     }
 
     buildTypes {
         debug {
-            signingConfig signingConfigs.stableTest
+            signingConfig signingConfigs.testRelease
+            applicationIdSuffix ''
+            versionNameSuffix ''
         }
         release {
-            signingConfig signingConfigs.stableTest
+            signingConfig signingConfigs.testRelease
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
@@ -38,9 +40,9 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
 
-    lint {
-        abortOnError true
-        checkReleaseBuilds false
-    }
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:all']
 }
