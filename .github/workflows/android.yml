@@ -1,4 +1,4 @@
-name: Wetter-WE Test-APK
+name: Wetter-WE 1.1 APK
 
 on:
   workflow_dispatch:
@@ -15,7 +15,7 @@ jobs:
 
     steps:
       - name: Projekt auschecken
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
 
       - name: Java 17 einrichten
         uses: actions/setup-java@v5
@@ -23,33 +23,40 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Gradle-Cache einrichten
+      - name: Gradle 8.13 einrichten
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.13'
 
       - name: Android SDK einrichten
         uses: android-actions/setup-android@v4
 
-      - name: Android 15 SDK installieren
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Android 16 SDK installieren
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Projektstruktur prüfen
         run: python3 tools/validate_project.py
 
-      - name: Debug-APK bauen
-        run: gradle --no-daemon :app:clean :app:assembleDebug --stacktrace
+      - name: Installierbare APK bauen
+        run: gradle :app:clean :app:assembleDebug --stacktrace --warning-mode all
 
-      - name: APK benennen und prüfen
+      - name: APK benennen und Signatur prüfen
+        shell: bash
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk Wetter-WE-Test.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Wetter-WE-Test.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging Wetter-WE-Test.apk | grep -E "package:|application-label:|launchable-activity:"
+          set -euo pipefail
+          cp app/build/outputs/apk/debug/app-debug.apk Wetter-WE-1.1.apk
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          AAPT2="$ANDROID_HOME/build-tools/36.0.0/aapt2"
+          "$APKSIGNER" verify --verbose --print-certs Wetter-WE-1.1.apk | tee signature.txt
+          ACTUAL=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' signature.txt | tr '[:upper:]' '[:lower:]')
+          EXPECTED=$(tr -d '[:space:]' < signing/CERTIFICATE_SHA256.txt | tr '[:upper:]' '[:lower:]')
+          test "$ACTUAL" = "$EXPECTED"
+          "$AAPT2" dump badging Wetter-WE-1.1.apk | grep -E "package:|application-label:|launchable-activity:"
 
       - name: APK als Download bereitstellen
         uses: actions/upload-artifact@v4
         with:
-          name: Wetter-WE-Test-APK
-          path: Wetter-WE-Test.apk
+          name: Wetter-WE-1.1-installierbare-APK
+          path: Wetter-WE-1.1.apk
           if-no-files-found: error
           retention-days: 30
