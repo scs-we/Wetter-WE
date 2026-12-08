@@ -1,1 +1,1 @@
-# Für die minimalistische Testversion sind keine zusätzlichen Regeln erforderlich.
+# No shrinking is enabled for version 1.1.

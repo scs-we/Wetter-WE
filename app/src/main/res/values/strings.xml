@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Wetter-WE</string>
-    <string name="screen_title">Wetter-WE Testversion</string>
-    <string name="test_temperature">21 °C</string>
-    <string name="test_forecast">Heute sonnig · Morgen leicht bewölkt</string>
-    <string name="test_forecast_short">Testwetter · sonnig</string>
-    <string name="test_note">Diese stabile Grundversion verwendet nur Testdaten. Das echte Wetterdesign und Live-Daten folgen erst nach dem erfolgreichen Gerätetest.</string>
-    <string name="weather_icon_description">Wettersymbol</string>
-    <string name="widget_description">Wetter-WE Testwidget mit Uhrzeit, Temperatur und Vorschau</string>
+    <string name="widget_description">Live-Wetter für die gewählte Stadt</string>
+    <string name="city_hint">Stadt oder Ort eingeben</string>
+    <string name="search">Stadt wählen</string>
+    <string name="refresh">Aktualisieren</string>
+    <string name="hourly_title">Stündlicher Verlauf</string>
+    <string name="daily_title">5-Tage-Vorschau</string>
+    <string name="loading">Wetterdaten werden geladen …</string>
+    <string name="source_note">Live-Daten: Open-Meteo</string>
 </resources>

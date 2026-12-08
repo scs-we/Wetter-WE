@@ -1,0 +1,21 @@
+Wetter-WE 1.1 – Prüfnachweis
+Stand: 08.12.2026
+
+Erfolgreich geprüft:
+- 32 Projektdateien vorhanden (vor Erstellung dieses Nachweises)
+- alle Android-XML-Dateien sind wohlgeformt
+- Paketname com.softstar.wetterwe und Version 1.1 / versionCode 11 gesetzt
+- Internetberechtigung, MainActivity und AppWidgetProvider im Manifest vorhanden
+- Open-Meteo-Geocoding- und Forecast-Endpunkte eingebaut
+- 24-Stunden- und 5-Tage-Datenbegrenzung im Quellcode geprüft
+- Java-Quellen gegen lokale Android-API-Stubs kompiliert
+- stabile JKS-Datei enthält einen PrivateKeyEntry
+- Zertifikat SHA-256: 97fb7d8daf4b1894f399fde81d73f18f25d10d8b6fab0750930197d664fd84c0
+- GitHub-Actions-YAML syntaktisch geparst
+
+Noch durch GitHub Actions auszuführen:
+- vollständiger Android-SDK-Build der APK
+- apksigner-Prüfung der erzeugten APK
+- aapt2-Prüfung von Paketname, Label und Start-Activity
+
+Diese drei Schritte sind im Workflow .github/workflows/android.yml automatisiert.

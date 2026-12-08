@@ -3,25 +3,44 @@ plugins {
 }
 
 android {
-    namespace 'de.softstar.wetterwe'
-    compileSdk 35
+    namespace 'com.softstar.wetterwe'
+    compileSdk 36
 
     defaultConfig {
-        applicationId 'de.softstar.wetterwe'
-        minSdk 23
-        targetSdk 35
-        versionCode 1
-        versionName '0.1.0-test'
+        applicationId 'com.softstar.wetterwe'
+        minSdk 26
+        targetSdk 36
+        versionCode 11
+        versionName '1.1'
+    }
+
+    signingConfigs {
+        stableTest {
+            storeFile file('../signing/wetter-we-test.jks')
+            storePassword 'WetterWE-2026!'
+            keyAlias 'wetter-we'
+            keyPassword 'WetterWE-2026!'
+        }
     }
 
     buildTypes {
         debug {
-            applicationIdSuffix '.debug'
-            versionNameSuffix '-debug'
+            signingConfig signingConfigs.stableTest
         }
         release {
+            signingConfig signingConfigs.stableTest
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError true
+        checkReleaseBuilds false
     }
 }

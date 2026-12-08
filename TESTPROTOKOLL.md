@@ -1,36 +1,39 @@
-# Wetter-WE – Testprotokoll
+# Testprotokoll Wetter-WE 1.1
 
-## Gerät 1: Samsung Galaxy S24
+## Automatische Prüfungen
 
-- [ ] APK lässt sich installieren
-- [ ] App startet und bleibt geöffnet
-- [ ] Blaue Testansicht erscheint
-- [ ] Uhrzeit läuft korrekt
-- [ ] Temperatur `21 °C` wird angezeigt
-- [ ] Wettervorschau wird angezeigt
-- [ ] Wetter-WE erscheint in der Widget-Auswahl
-- [ ] Widget lässt sich auf dem Homescreen ablegen
-- [ ] Widget zeigt Uhrzeit, Temperatur und Vorschau
-- [ ] Tippen auf das Widget öffnet die App
-- [ ] Widget lässt sich in der Größe ändern
+Der GitHub-Actions-Lauf führt aus:
 
-Ergebnis / Auffälligkeiten:
+- statische Prüfung aller erforderlichen Projektdateien
+- XML-Validierung aller Ressourcen
+- Prüfung von Paketname, `versionCode` und `versionName`
+- Prüfung auf den früheren `minHeight="match_parent"`-Fehler
+- sauberer Debug-APK-Build mit Android SDK 36 und Java 17
+- APK-Signaturprüfung
+- Vergleich des Zertifikat-Fingerabdrucks mit `signing/CERTIFICATE_SHA256.txt`
+- Kontrolle von Paketname, Label und Start-Activity über `aapt2`
 
+## Gerätetest auf dem Galaxy S24
 
-## Gerät 2: Cozyla Calendar+ 2
+- [ ] APK über die vorhandene Wetter-WE 1.0 installieren
+- [ ] Installation wird als Aktualisierung angeboten
+- [ ] App startet ohne Absturz
+- [ ] München wird beim ersten Start live geladen
+- [ ] eigener Ort lässt sich suchen und bleibt nach Neustart gespeichert
+- [ ] 24 Stunden sind horizontal scrollbar
+- [ ] genau fünf Tage werden angezeigt
+- [ ] manuelle Aktualisierung funktioniert
+- [ ] Widget bleibt vorhanden oder lässt sich neu platzieren
+- [ ] Widget zeigt denselben gewählten Ort
+- [ ] Widget-Aktualisierung über `↻` funktioniert
+- [ ] Antippen des Widgets öffnet die App
+- [ ] bei deaktiviertem Internet erscheint eine verständliche Meldung
+- [ ] Widget zeigt bei Netzwerkfehler den letzten erfolgreichen Stand
 
-Nur nach erfolgreichem S24-Test.
+## Cozyla
 
-- [ ] APK lässt sich installieren
-- [ ] App startet und bleibt geöffnet
-- [ ] Blaue Testansicht erscheint
-- [ ] Uhrzeit läuft korrekt
-- [ ] Temperatur `21 °C` wird angezeigt
-- [ ] Wettervorschau wird angezeigt
-- [ ] Wetter-WE erscheint in der Widget-Auswahl
-- [ ] Widget lässt sich auf dem Homescreen ablegen
-- [ ] Widget zeigt Uhrzeit, Temperatur und Vorschau
-- [ ] Tippen auf das Widget öffnet die App
-- [ ] Widget lässt sich in der Größe ändern
+Version 1.1 ist funktional, aber noch nicht speziell für das 15,6-Zoll-Cozyla gestaltet. Für diesen Zwischentest nur prüfen:
 
-Ergebnis / Auffälligkeiten:
+- [ ] App startet
+- [ ] Widget kann platziert und skaliert werden
+- [ ] Live-Daten werden angezeigt
