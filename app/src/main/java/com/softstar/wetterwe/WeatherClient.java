@@ -53,6 +53,7 @@ final class WeatherClient {
         data.city = city;
         data.latitude = latitude;
         data.longitude = longitude;
+        data.currentTime = current.optString("time", "");
         data.temperature = current.getDouble("temperature_2m");
         data.apparentTemperature = current.getDouble("apparent_temperature");
         data.windSpeed = current.getDouble("wind_speed_10m");
@@ -62,17 +63,9 @@ final class WeatherClient {
         JSONArray hourlyTemperatures = hourly.getJSONArray("temperature_2m");
         JSONArray hourlyCodes = hourly.getJSONArray("weather_code");
         int availableHours = Math.min(hourlyTimes.length(), Math.min(hourlyTemperatures.length(), hourlyCodes.length()));
-        String currentHour = current.getString("time");
-        if (currentHour.length() >= 13) currentHour = currentHour.substring(0, 13);
-        int firstHour = 0;
-        while (firstHour < availableHours) {
-            String candidate = hourlyTimes.getString(firstHour);
-            String candidateHour = candidate.length() >= 13 ? candidate.substring(0, 13) : candidate;
-            if (candidateHour.compareTo(currentHour) >= 0) break;
-            firstHour++;
-        }
-        int endHour = Math.min(firstHour + 24, availableHours);
-        for (int i = firstHour; i < endHour; i++) {
+        // Alle sechs angeforderten Tage bleiben erhalten. Das Widget benötigt sie für
+        // die vier Tagespunkte 06, 12, 18 und 24 Uhr in jeder der fünf Tageskarten.
+        for (int i = 0; i < availableHours; i++) {
             data.hourlyTimes.add(hourlyTimes.getString(i));
             data.hourlyTemperatures.add(hourlyTemperatures.getDouble(i));
             data.hourlyCodes.add(hourlyCodes.getInt(i));
@@ -98,7 +91,7 @@ final class WeatherClient {
         connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
         connection.setReadTimeout(READ_TIMEOUT_MS);
         connection.setRequestProperty("Accept", "application/json");
-        connection.setRequestProperty("User-Agent", "Wetter-WE/1.1");
+        connection.setRequestProperty("User-Agent", "Wetter-WE/1.3");
         try {
             int status = connection.getResponseCode();
             InputStream stream = status >= 200 && status < 300

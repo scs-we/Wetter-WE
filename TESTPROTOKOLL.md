@@ -1,37 +1,41 @@
-# Testprotokoll Wetter-WE 1.2
+# Testprotokoll Wetter-WE 1.3
 
-## Erfolgreich ausgeführte automatische Prüfungen
+## Automatische Prüfungen
 
-- 18 Android-XML-Dateien einschließlich Manifest erfolgreich geparst
-- 6 Java-Quelldateien, genau ein Paket `com.softstar.wetterwe`
-- 68 Android-Ressourcen und 54 IDs projektweit abgeglichen
-- keine fehlenden Java-, Layout-, String-, Farb-, Drawable- oder Widget-Info-Referenzen
-- genau ein Widget-Layout und genau eine Widget-Konfiguration
-- 8 Wetterillustrationen: jeweils 256 × 256 px, RGBA und transparenter Hintergrund
-- geänderte Java-Quellen mit Java 17 und `-Xlint:all` gegen Android-API-Stubs kompiliert
-- Speichertest: genau fünf Stunden- und fünf Tageswerte werden vollständig persistiert
-- Zuordnungstest: Open-Meteo-Wettercodes wählen die vorgesehenen Wettergrafiken
-- Datumstest: `Heute`, `Morgen` und deutsche Wochentage werden korrekt gebildet
-- GitHub-Actions-YAML erfolgreich geparst; Build-Job vorhanden
-- Test-Signaturschlüssel als `PrivateKeyEntry` geprüft
-- unveränderte Wetterpipeline per Dateivergleich bestätigt
+Ausgeführt am 8. Dezember 2026:
 
-Ausführen der Projektprüfung:
+- `python3 tools/validate_project.py`: **erfolgreich**
+  - 33 XML-Dateien geparst
+  - 6 Java-Dateien geprüft
+  - 66 Ressourcen und 89 IDs abgeglichen
+- alle sechs Produktionsklassen mit Java 17 gegen lokale Android-/JSON-API-Stubs kompiliert: **erfolgreich**
+  - `javac -Xlint:all -Werror -encoding UTF-8`
+- Widget-Strukturtest: **erfolgreich**
+  - zwei Bereiche mit Gewicht 25 und ein Bereich mit Gewicht 50
+  - fünf Stundenkarten
+  - fünf Tageskarten
+  - vier Tagespunkte pro Karte, insgesamt 20
+  - genau ein Widget-Provider, ein Widget-Layout und eine Widget-Konfiguration
+- Widget-Logiktest: **7/7 erfolgreich**
+  - 06-Uhr- und 24-Uhr-Zuordnung
+  - „Heute“, „Morgen“ und deutscher Wochentag
+  - Auswahl der aktuellen Stunde
+  - kompaktes Temperaturformat
+- Speichertest: **5/5 erfolgreich**
+  - Rundlauf von 144 Stundenwerten, fünf Tageswerten, aktuellem Wettercode und Standortdaten
+- Projekt-ZIP nach Erstellung mit `unzip -t` und SHA-256 geprüft
 
-```bash
-python3 tools/validate_project.py
-```
+## Grenze der lokalen Build-Prüfung
 
-## Grenze der lokalen Prüfung
+In der Ausführungsumgebung sind Android SDK, AAPT2 und Gradle nicht installiert. Der Zugriff auf die offiziellen Binärarchive wurde mit HTTP 403 abgewiesen. Deshalb konnte lokal kein echtes APK erzeugt werden. Der enthaltene GitHub-Actions-Workflow führt den vollständigen Build mit Android SDK 35 und Gradle 8.13 aus und prüft danach Signatur und APK-Metadaten.
 
-In der Ausführungsumgebung waren Gradle und Android SDK nicht vorinstalliert; externe Downloads der Binärpakete wurden vom Sandbox-Netzwerk mit HTTP 403 blockiert. Ein vollständiger lokaler APK-Build konnte deshalb nicht ausgeführt werden. Der enthaltene GitHub-Actions-Workflow installiert die festgelegten Werkzeuge und führt `:app:clean :app:assembleDebug`, `apksigner` und `aapt2` aus.
+## Gerätetest nach dem GitHub-Build
 
-## Gerätetest nach erfolgreichem GitHub-Build
-
-1. APK auf dem Zielgerät installieren.
-2. App öffnen, Ort suchen und aktuelle Daten, Stunden- und 5-Tage-Liste prüfen.
-3. Altes Widget entfernen und das neue Widget in 8 × 5 Zellen hinzufügen.
-4. Uhrzeit, deutsches Datum, Ort, aktuelle Wettergrafik und Temperatur prüfen.
-5. Alle fünf Stundenkarten und alle fünf Tageskarten prüfen.
+1. APK auf dem Galaxy S24 und dem Cozyla installieren.
+2. App öffnen und einen Ort suchen; aktuelles Wetter, Stunden- und 5-Tage-Liste prüfen.
+3. Vorhandenes Homescreen-Widget entfernen und neu hinzufügen.
+4. Cozyla ins Querformat bringen und das Widget auf die verfügbare Fläche vergrößern.
+5. Sichtprüfung: ungefähr 25/25/50, alle fünf Tageskarten, je 06/12/18/24 Uhr, lesbare Symbole und Temperaturen.
 6. Widget antippen; die App muss sich öffnen.
-7. WLAN/Mobilfunk kurz deaktivieren; der zuletzt gespeicherte Stand muss sichtbar bleiben.
+7. Nach mindestens 30 Minuten Aktualisierungszeit und „Stand … Uhr“ kontrollieren.
+8. Netzwerk kurz deaktivieren; der letzte erfolgreiche Datenstand muss sichtbar bleiben.

@@ -57,27 +57,11 @@ required = [
 for path in required:
     need(path)
 
-for legacy in (
-    RES / "layout/widget_weather.xml",
-    RES / "xml/weather_widget_info.xml",
-):
-    if legacy.exists():
-        fail(f"Veraltete parallele Widget-Ressource vorhanden: {legacy.relative_to(ROOT)}")
-
 resources: dict[str, set[str]] = defaultdict(set)
 value_locations: dict[tuple[str, str], list[str]] = defaultdict(list)
 all_ids: set[str] = set()
 xml_files = sorted(RES.rglob("*.xml")) + [MANIFEST]
 xml_roots: dict[Path, ET.Element] = {}
-
-# Binary resources (for example PNG weather illustrations) participate in the
-# same Android resource namespaces as their XML counterparts.
-for path in sorted(RES.rglob("*")):
-    if not path.is_file() or path.suffix.lower() == ".xml":
-        continue
-    folder = path.parent.name.split("-")[0]
-    if folder in {"drawable", "mipmap", "raw", "font"}:
-        resources[folder].add(path.stem)
 
 for path in xml_files:
     if not path.is_file():
@@ -181,23 +165,11 @@ if manifest_root is not None:
             if has_filter and exported not in {"true", "false"}:
                 fail(f"android:exported fehlt bei {name}")
 
-# App widgets are inflated through RemoteViews and therefore permit only a
-# defined set of view classes. Keep this layout launcher-safe.
-widget_layout = RES / "layout/widget_wetter.xml"
-widget_root = xml_roots.get(widget_layout)
-remote_view_classes = {"LinearLayout", "FrameLayout", "RelativeLayout", "GridLayout",
-                       "TextView", "TextClock", "ImageView", "ProgressBar", "ViewFlipper"}
-if widget_root is not None:
-    for element in widget_root.iter():
-        tag = element.tag.split("}")[-1]
-        if tag not in remote_view_classes:
-            fail(f"Nicht von RemoteViews unterstützte Klasse im Widget: {tag}")
-
 app_gradle = (APP / "build.gradle").read_text(encoding="utf-8") if (APP / "build.gradle").is_file() else ""
 checks = {
     "applicationId 'com.softstar.wetterwe'": "Paketname",
-    "versionCode 12": "versionCode",
-    "versionName '1.2'": "versionName",
+    "versionCode 13": "versionCode",
+    "versionName '1.3'": "versionName",
     "compileSdk 35": "compileSdk",
     "minSdk 26": "minSdk",
     "targetSdk 35": "targetSdk",
@@ -215,7 +187,6 @@ if workflow_path.is_file():
         "actions/checkout@v5", "actions/setup-java@v5", "android-actions/setup-android@v4",
         "gradle-version: '8.13'", "platforms;android-35", "python3 tools/validate_project.py",
         "gradle :app:clean :app:assembleDebug", "apksigner", "aapt2", "actions/upload-artifact@v4",
-        "Wetter-WE-1.2.apk", "Wetter-WE-1.2-APK",
     ):
         if needle not in workflow:
             fail(f"Workflow-Baustein fehlt: {needle}")

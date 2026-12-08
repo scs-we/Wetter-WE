@@ -7,6 +7,7 @@ final class WeatherData {
     String city;
     double latitude;
     double longitude;
+    String currentTime;
     double temperature;
     double apparentTemperature;
     double windSpeed;
