@@ -1,4 +1,4 @@
-name: Wetter-WE 1.5 APK
+name: Wetter-WE 1.9 APK
 
 on:
   workflow_dispatch:
@@ -42,14 +42,16 @@ jobs:
 
       - name: APK benennen und prüfen
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk Wetter-WE-1.5.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Wetter-WE-1.5.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging Wetter-WE-1.5.apk | grep -E "package:|application-label:|launchable-activity:|app-widget"
+          cp app/build/outputs/apk/debug/app-debug.apk Wetter-WE-1.9.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Wetter-WE-1.9.apk | tee apk-signature.txt
+          grep -F "Signer #1 certificate SHA-256 digest: b1b23d1245913bf10153965ed324924ec0b3d9210c0a514fac481fbc43db354d" apk-signature.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging Wetter-WE-1.9.apk | tee apk-badging.txt
+          grep -F "package: name='com.softstar.wetterwe' versionCode='19' versionName='1.9'" apk-badging.txt
 
       - name: APK bereitstellen
         uses: actions/upload-artifact@v4
         with:
-          name: Wetter-WE-1.5-APK
-          path: Wetter-WE-1.5.apk
+          name: Wetter-WE-1.9-APK
+          path: Wetter-WE-1.9.apk
           if-no-files-found: error
           retention-days: 30
