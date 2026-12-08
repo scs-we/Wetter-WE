@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="weather_blue">#0B63CE</color>
+    <color name="weather_blue_dark">#084A9A</color>
+    <color name="white_90">#E6FFFFFF</color>
+    <color name="white_18">#2EFFFFFF</color>
+</resources>
