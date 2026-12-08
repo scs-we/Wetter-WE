@@ -5,7 +5,11 @@
     <color name="blue_light">#DCEEFF</color>
     <color name="white">#FFFFFFFF</color>
     <color name="white_18">#2EFFFFFF</color>
+    <color name="white_70">#B3FFFFFF</color>
     <color name="white_90">#E6FFFFFF</color>
+    <color name="widget_blue_bright">#129DFF</color>
+    <color name="widget_blue_mid">#087FEA</color>
+    <color name="widget_blue_deep">#055CC8</color>
     <color name="text_dark">#10233A</color>
     <color name="line">#C9D8E8</color>
     <color name="error">#B3261E</color>

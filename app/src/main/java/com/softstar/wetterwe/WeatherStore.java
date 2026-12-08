@@ -5,10 +5,8 @@ import android.content.SharedPreferences;
 
 final class WeatherStore {
     private static final String PREFS = "weather";
-    private static final String HOURLY_COUNT = "hourly_count";
-    private static final String DAILY_COUNT = "daily_count";
-    private static final int MAX_HOURLY_ITEMS = 24;
-    private static final int MAX_DAILY_ITEMS = 5;
+    private static final int WIDGET_HOURS = 5;
+    private static final int WIDGET_DAYS = 5;
 
     private WeatherStore() {}
 
@@ -20,26 +18,29 @@ final class WeatherStore {
                 .putString("temperature", WeatherText.temperature(data.temperature))
                 .putString("description", WeatherText.description(data.weatherCode))
                 .putString("icon", WeatherText.icon(data.weatherCode))
+                .putInt("weather_code", data.weatherCode)
+                .putString("details", context.getString(R.string.widget_current_details,
+                        data.apparentTemperature, data.windSpeed))
                 .putString("updated", WeatherText.updatedNow());
 
-        int hourlyCount = Math.min(MAX_HOURLY_ITEMS, Math.min(data.hourlyTimes.size(),
+        int hourCount = Math.min(WIDGET_HOURS, Math.min(data.hourlyTimes.size(),
                 Math.min(data.hourlyTemperatures.size(), data.hourlyCodes.size())));
-        editor.putInt(HOURLY_COUNT, hourlyCount);
-        for (int i = 0; i < hourlyCount; i++) {
-            editor.putString(hourlyKey("time", i), data.hourlyTimes.get(i));
-            editor.putLong(hourlyKey("temperature", i),
+        editor.putInt("hour_count", hourCount);
+        for (int i = 0; i < hourCount; i++) {
+            editor.putString("hour_time_" + i, data.hourlyTimes.get(i));
+            editor.putLong("hour_temperature_" + i,
                     Double.doubleToRawLongBits(data.hourlyTemperatures.get(i)));
-            editor.putInt(hourlyKey("code", i), data.hourlyCodes.get(i));
+            editor.putInt("hour_code_" + i, data.hourlyCodes.get(i));
         }
 
-        int dailyCount = Math.min(MAX_DAILY_ITEMS, Math.min(data.dailyDates.size(),
+        int dayCount = Math.min(WIDGET_DAYS, Math.min(data.dailyDates.size(),
                 Math.min(data.dailyMax.size(), Math.min(data.dailyMin.size(), data.dailyCodes.size()))));
-        editor.putInt(DAILY_COUNT, dailyCount);
-        for (int i = 0; i < dailyCount; i++) {
-            editor.putString(dailyKey("date", i), data.dailyDates.get(i));
-            editor.putLong(dailyKey("max", i), Double.doubleToRawLongBits(data.dailyMax.get(i)));
-            editor.putLong(dailyKey("min", i), Double.doubleToRawLongBits(data.dailyMin.get(i)));
-            editor.putInt(dailyKey("code", i), data.dailyCodes.get(i));
+        editor.putInt("day_count", dayCount);
+        for (int i = 0; i < dayCount; i++) {
+            editor.putString("day_date_" + i, data.dailyDates.get(i));
+            editor.putLong("day_max_" + i, Double.doubleToRawLongBits(data.dailyMax.get(i)));
+            editor.putLong("day_min_" + i, Double.doubleToRawLongBits(data.dailyMin.get(i)));
+            editor.putInt("day_code_" + i, data.dailyCodes.get(i));
         }
         editor.apply();
     }
@@ -53,57 +54,55 @@ final class WeatherStore {
     }
 
     static double latitude(SharedPreferences prefs) {
-        return Double.longBitsToDouble(prefs.getLong("latitude", Double.doubleToRawLongBits(48.137154)));
+        return Double.longBitsToDouble(prefs.getLong("latitude",
+                Double.doubleToRawLongBits(48.137154)));
     }
 
     static double longitude(SharedPreferences prefs) {
-        return Double.longBitsToDouble(prefs.getLong("longitude", Double.doubleToRawLongBits(11.576124)));
+        return Double.longBitsToDouble(prefs.getLong("longitude",
+                Double.doubleToRawLongBits(11.576124)));
     }
 
-    static int hourlyCount(SharedPreferences prefs) {
-        return Math.min(MAX_HOURLY_ITEMS, Math.max(0, prefs.getInt(HOURLY_COUNT, 0)));
+    static int weatherCode(SharedPreferences prefs) {
+        return prefs.getInt("weather_code", 0);
     }
 
-    static String hourlyTime(SharedPreferences prefs, int index) {
-        return prefs.getString(hourlyKey("time", index), "");
+    static int hourCount(SharedPreferences prefs) {
+        return Math.min(WIDGET_HOURS, prefs.getInt("hour_count", 0));
     }
 
-    static double hourlyTemperature(SharedPreferences prefs, int index) {
-        return Double.longBitsToDouble(prefs.getLong(hourlyKey("temperature", index),
-                Double.doubleToRawLongBits(0.0)));
+    static String hourTime(SharedPreferences prefs, int index) {
+        return prefs.getString("hour_time_" + index, "");
     }
 
-    static int hourlyCode(SharedPreferences prefs, int index) {
-        return prefs.getInt(hourlyKey("code", index), -1);
+    static double hourTemperature(SharedPreferences prefs, int index) {
+        return Double.longBitsToDouble(prefs.getLong("hour_temperature_" + index,
+                Double.doubleToRawLongBits(0)));
     }
 
-    static int dailyCount(SharedPreferences prefs) {
-        return Math.min(MAX_DAILY_ITEMS, Math.max(0, prefs.getInt(DAILY_COUNT, 0)));
+    static int hourCode(SharedPreferences prefs, int index) {
+        return prefs.getInt("hour_code_" + index, 0);
     }
 
-    static String dailyDate(SharedPreferences prefs, int index) {
-        return prefs.getString(dailyKey("date", index), "");
+    static int dayCount(SharedPreferences prefs) {
+        return Math.min(WIDGET_DAYS, prefs.getInt("day_count", 0));
     }
 
-    static double dailyMaximum(SharedPreferences prefs, int index) {
-        return Double.longBitsToDouble(prefs.getLong(dailyKey("max", index),
-                Double.doubleToRawLongBits(0.0)));
+    static String dayDate(SharedPreferences prefs, int index) {
+        return prefs.getString("day_date_" + index, "");
     }
 
-    static double dailyMinimum(SharedPreferences prefs, int index) {
-        return Double.longBitsToDouble(prefs.getLong(dailyKey("min", index),
-                Double.doubleToRawLongBits(0.0)));
+    static double dayMaximum(SharedPreferences prefs, int index) {
+        return Double.longBitsToDouble(prefs.getLong("day_max_" + index,
+                Double.doubleToRawLongBits(0)));
     }
 
-    static int dailyCode(SharedPreferences prefs, int index) {
-        return prefs.getInt(dailyKey("code", index), -1);
+    static double dayMinimum(SharedPreferences prefs, int index) {
+        return Double.longBitsToDouble(prefs.getLong("day_min_" + index,
+                Double.doubleToRawLongBits(0)));
     }
 
-    private static String hourlyKey(String field, int index) {
-        return "hourly_" + field + "_" + index;
-    }
-
-    private static String dailyKey(String field, int index) {
-        return "daily_" + field + "_" + index;
+    static int dayCode(SharedPreferences prefs, int index) {
+        return prefs.getInt("day_code_" + index, 0);
     }
 }

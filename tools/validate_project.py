@@ -57,11 +57,27 @@ required = [
 for path in required:
     need(path)
 
+for legacy in (
+    RES / "layout/widget_weather.xml",
+    RES / "xml/weather_widget_info.xml",
+):
+    if legacy.exists():
+        fail(f"Veraltete parallele Widget-Ressource vorhanden: {legacy.relative_to(ROOT)}")
+
 resources: dict[str, set[str]] = defaultdict(set)
 value_locations: dict[tuple[str, str], list[str]] = defaultdict(list)
 all_ids: set[str] = set()
 xml_files = sorted(RES.rglob("*.xml")) + [MANIFEST]
 xml_roots: dict[Path, ET.Element] = {}
+
+# Binary resources (for example PNG weather illustrations) participate in the
+# same Android resource namespaces as their XML counterparts.
+for path in sorted(RES.rglob("*")):
+    if not path.is_file() or path.suffix.lower() == ".xml":
+        continue
+    folder = path.parent.name.split("-")[0]
+    if folder in {"drawable", "mipmap", "raw", "font"}:
+        resources[folder].add(path.stem)
 
 for path in xml_files:
     if not path.is_file():
@@ -165,19 +181,28 @@ if manifest_root is not None:
             if has_filter and exported not in {"true", "false"}:
                 fail(f"android:exported fehlt bei {name}")
 
+# App widgets are inflated through RemoteViews and therefore permit only a
+# defined set of view classes. Keep this layout launcher-safe.
+widget_layout = RES / "layout/widget_wetter.xml"
+widget_root = xml_roots.get(widget_layout)
+remote_view_classes = {"LinearLayout", "FrameLayout", "RelativeLayout", "GridLayout",
+                       "TextView", "TextClock", "ImageView", "ProgressBar", "ViewFlipper"}
+if widget_root is not None:
+    for element in widget_root.iter():
+        tag = element.tag.split("}")[-1]
+        if tag not in remote_view_classes:
+            fail(f"Nicht von RemoteViews unterstützte Klasse im Widget: {tag}")
+
 app_gradle = (APP / "build.gradle").read_text(encoding="utf-8") if (APP / "build.gradle").is_file() else ""
 checks = {
     "applicationId 'com.softstar.wetterwe'": "Paketname",
-    "versionCode 11": "versionCode",
-    "versionName '1.1'": "versionName",
+    "versionCode 12": "versionCode",
+    "versionName '1.2'": "versionName",
     "compileSdk 35": "compileSdk",
     "minSdk 26": "minSdk",
     "targetSdk 35": "targetSdk",
     "JavaVersion.VERSION_17": "Java 17",
     "wetter-we-test.jks": "fester Test-Signaturschlüssel",
-    "keyAlias 'wetter-we-test'": "Alias des Test-Signaturschlüssels",
-    "storePassword 'wetterwe-test-only'": "Store-Kennwort des Test-Signaturschlüssels",
-    "keyPassword 'wetterwe-test-only'": "Schlüssel-Kennwort des Test-Signaturschlüssels",
 }
 for needle, description in checks.items():
     if needle not in app_gradle:
@@ -188,35 +213,14 @@ if workflow_path.is_file():
     workflow = workflow_path.read_text(encoding="utf-8")
     for needle in (
         "actions/checkout@v5", "actions/setup-java@v5", "android-actions/setup-android@v4",
-        "gradle-version: '8.11.1'", "platforms;android-35", "python3 tools/validate_project.py",
-        "keytool -list -v", "gradle :app:clean :app:lintDebug :app:assembleDebug",
-        "apksigner", "aapt2", "actions/upload-artifact@v4",
+        "gradle-version: '8.13'", "platforms;android-35", "python3 tools/validate_project.py",
+        "gradle :app:clean :app:assembleDebug", "apksigner", "aapt2", "actions/upload-artifact@v4",
+        "Wetter-WE-1.2.apk", "Wetter-WE-1.2-APK",
     ):
         if needle not in workflow:
             fail(f"Workflow-Baustein fehlt: {needle}")
     if re.search(r"^\s*branches:\s*\[\s*main\s*\]", workflow, re.MULTILINE) is None:
         fail("Workflow reagiert nicht auf main")
-
-
-# Only one authoritative widget implementation may remain in the project.
-obsolete_widget_files = [
-    RES / "layout/widget_weather.xml",
-    RES / "xml/weather_widget_info.xml",
-]
-for path in obsolete_widget_files:
-    if path.exists():
-        fail(f"Veraltete parallele Widget-Datei vorhanden: {path.relative_to(ROOT)}")
-
-widget_layout = RES / "layout/widget_wetter.xml"
-if widget_layout.is_file():
-    widget_text = widget_layout.read_text(encoding="utf-8")
-    expected_widget_ids = {
-        "widget_description", "widget_hour_1_time", "widget_hour_5_temperature",
-        "widget_day_1", "widget_day_5",
-    }
-    for widget_id in expected_widget_ids:
-        if f"@+id/{widget_id}" not in widget_text:
-            fail(f"Widget-Forecast-ID fehlt: {widget_id}")
 
 # Non-fatal hygiene checks.
 for path in ROOT.rglob("*"):

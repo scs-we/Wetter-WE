@@ -15,22 +15,33 @@ import java.util.Date;
 import java.util.Locale;
 
 public final class WetterWidgetProvider extends AppWidgetProvider {
-    private static final int[] HOURLY_TIME_IDS = {
+    private static final int[] HOUR_TIME_IDS = {
             R.id.widget_hour_1_time, R.id.widget_hour_2_time, R.id.widget_hour_3_time,
             R.id.widget_hour_4_time, R.id.widget_hour_5_time
     };
-    private static final int[] HOURLY_ICON_IDS = {
+    private static final int[] HOUR_ICON_IDS = {
             R.id.widget_hour_1_icon, R.id.widget_hour_2_icon, R.id.widget_hour_3_icon,
             R.id.widget_hour_4_icon, R.id.widget_hour_5_icon
     };
-    private static final int[] HOURLY_TEMPERATURE_IDS = {
-            R.id.widget_hour_1_temperature, R.id.widget_hour_2_temperature,
-            R.id.widget_hour_3_temperature, R.id.widget_hour_4_temperature,
-            R.id.widget_hour_5_temperature
+    private static final int[] HOUR_TEMP_IDS = {
+            R.id.widget_hour_1_temp, R.id.widget_hour_2_temp, R.id.widget_hour_3_temp,
+            R.id.widget_hour_4_temp, R.id.widget_hour_5_temp
     };
-    private static final int[] DAILY_IDS = {
-            R.id.widget_day_1, R.id.widget_day_2, R.id.widget_day_3,
-            R.id.widget_day_4, R.id.widget_day_5
+    private static final int[] DAY_NAME_IDS = {
+            R.id.widget_day_1_name, R.id.widget_day_2_name, R.id.widget_day_3_name,
+            R.id.widget_day_4_name, R.id.widget_day_5_name
+    };
+    private static final int[] DAY_ICON_IDS = {
+            R.id.widget_day_1_icon, R.id.widget_day_2_icon, R.id.widget_day_3_icon,
+            R.id.widget_day_4_icon, R.id.widget_day_5_icon
+    };
+    private static final int[] DAY_HIGH_IDS = {
+            R.id.widget_day_1_high, R.id.widget_day_2_high, R.id.widget_day_3_high,
+            R.id.widget_day_4_high, R.id.widget_day_5_high
+    };
+    private static final int[] DAY_LOW_IDS = {
+            R.id.widget_day_1_low, R.id.widget_day_2_low, R.id.widget_day_3_low,
+            R.id.widget_day_4_low, R.id.widget_day_5_low
     };
 
     @Override
@@ -47,7 +58,7 @@ public final class WetterWidgetProvider extends AppWidgetProvider {
         String city = prefs.getString("city", context.getString(R.string.default_city));
         String temperature = prefs.getString("temperature", context.getString(R.string.test_temperature));
         String description = prefs.getString("description", context.getString(R.string.test_forecast_short));
-        String icon = prefs.getString("icon", "☀");
+        String details = prefs.getString("details", context.getString(R.string.widget_details_placeholder));
         String updated = prefs.getString("updated", "--:--");
 
         Intent openApp = new Intent(context, MainActivity.class);
@@ -57,73 +68,84 @@ public final class WetterWidgetProvider extends AppWidgetProvider {
         for (int widgetId : appWidgetIds) {
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_wetter);
             views.setTextViewText(R.id.widget_city, city);
-            views.setTextViewText(R.id.widget_icon, icon);
+            views.setImageViewResource(R.id.widget_current_icon,
+                    weatherDrawable(WeatherStore.weatherCode(prefs)));
             views.setTextViewText(R.id.widget_temperature, temperature);
-            views.setTextViewText(R.id.widget_description, description);
-            views.setTextViewText(R.id.widget_updated, context.getString(R.string.widget_updated, updated));
-            bindHourlyForecast(views, prefs);
-            bindDailyForecast(views, prefs);
+            views.setTextViewText(R.id.widget_forecast, description);
+            views.setTextViewText(R.id.widget_details, details);
+            views.setTextViewText(R.id.widget_updated,
+                    context.getString(R.string.widget_updated, updated));
+            bindHours(views, prefs);
+            bindDays(views, prefs);
             views.setOnClickPendingIntent(R.id.widget_root, pending);
             manager.updateAppWidget(widgetId, views);
         }
     }
 
-    private static void bindHourlyForecast(RemoteViews views, SharedPreferences prefs) {
-        int count = WeatherStore.hourlyCount(prefs);
-        for (int slot = 0; slot < HOURLY_TIME_IDS.length; slot++) {
-            if (slot < count) {
-                views.setTextViewText(HOURLY_TIME_IDS[slot], formatHour(WeatherStore.hourlyTime(prefs, slot)));
-                views.setTextViewText(HOURLY_ICON_IDS[slot], WeatherText.icon(WeatherStore.hourlyCode(prefs, slot)));
-                views.setTextViewText(HOURLY_TEMPERATURE_IDS[slot],
-                        compactTemperature(WeatherStore.hourlyTemperature(prefs, slot)));
+    private static void bindHours(RemoteViews views, SharedPreferences prefs) {
+        int count = WeatherStore.hourCount(prefs);
+        for (int i = 0; i < HOUR_TIME_IDS.length; i++) {
+            if (i < count) {
+                views.setTextViewText(HOUR_TIME_IDS[i], compactHour(WeatherStore.hourTime(prefs, i)));
+                views.setImageViewResource(HOUR_ICON_IDS[i], weatherDrawable(WeatherStore.hourCode(prefs, i)));
+                views.setTextViewText(HOUR_TEMP_IDS[i], compactTemperature(
+                        WeatherStore.hourTemperature(prefs, i)));
             } else {
-                views.setTextViewText(HOURLY_TIME_IDS[slot], "--:--");
-                views.setTextViewText(HOURLY_ICON_IDS[slot], "·");
-                views.setTextViewText(HOURLY_TEMPERATURE_IDS[slot], "--°");
+                views.setTextViewText(HOUR_TIME_IDS[i], "--:--");
+                views.setImageViewResource(HOUR_ICON_IDS[i], R.drawable.weather_partly_cloudy);
+                views.setTextViewText(HOUR_TEMP_IDS[i], "--°");
             }
         }
     }
 
-    private static void bindDailyForecast(RemoteViews views, SharedPreferences prefs) {
-        int count = WeatherStore.dailyCount(prefs);
-        for (int slot = 0; slot < DAILY_IDS.length; slot++) {
-            if (slot < count) {
-                String label = dayLabel(WeatherStore.dailyDate(prefs, slot), slot);
-                String text = String.format(Locale.GERMANY, "%s   %s   %.0f° / %.0f°",
-                        label, WeatherText.icon(WeatherStore.dailyCode(prefs, slot)),
-                        WeatherStore.dailyMinimum(prefs, slot), WeatherStore.dailyMaximum(prefs, slot));
-                views.setTextViewText(DAILY_IDS[slot], text);
+    private static void bindDays(RemoteViews views, SharedPreferences prefs) {
+        int count = WeatherStore.dayCount(prefs);
+        for (int i = 0; i < DAY_NAME_IDS.length; i++) {
+            if (i < count) {
+                views.setTextViewText(DAY_NAME_IDS[i], compactDay(WeatherStore.dayDate(prefs, i), i));
+                views.setImageViewResource(DAY_ICON_IDS[i], weatherDrawable(WeatherStore.dayCode(prefs, i)));
+                views.setTextViewText(DAY_HIGH_IDS[i], compactTemperature(WeatherStore.dayMaximum(prefs, i)));
+                views.setTextViewText(DAY_LOW_IDS[i], compactTemperature(WeatherStore.dayMinimum(prefs, i)));
             } else {
-                views.setTextViewText(DAILY_IDS[slot], contextFreeDayPlaceholder(slot));
+                views.setTextViewText(DAY_NAME_IDS[i], "–");
+                views.setImageViewResource(DAY_ICON_IDS[i], R.drawable.weather_partly_cloudy);
+                views.setTextViewText(DAY_HIGH_IDS[i], "--°");
+                views.setTextViewText(DAY_LOW_IDS[i], "--°");
             }
         }
     }
 
-    private static String formatHour(String isoDateTime) {
-        return isoDateTime != null && isoDateTime.length() >= 16
-                ? isoDateTime.substring(11, 16) : "--:--";
+    private static String compactHour(String isoTime) {
+        return isoTime != null && isoTime.length() >= 16 ? isoTime.substring(11, 16) : "--:--";
+    }
+
+    private static String compactDay(String isoDate, int index) {
+        if (index == 0) return "Heute";
+        if (index == 1) return "Morgen";
+        try {
+            Date date = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(isoDate);
+            if (date != null) return new SimpleDateFormat("EEEE", Locale.GERMANY).format(date);
+        } catch (ParseException ignored) {
+            // Ein unübliches Datumsformat wird unten unverändert angezeigt.
+        }
+        return isoDate == null || isoDate.isEmpty() ? "–" : isoDate;
     }
 
     private static String compactTemperature(double value) {
         return String.format(Locale.GERMANY, "%.0f°", value);
     }
 
-    private static String dayLabel(String isoDate, int index) {
-        if (index == 0) return "Heute";
-        if (index == 1) return "Morgen";
-        try {
-            Date date = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(isoDate);
-            if (date != null) return new SimpleDateFormat("EEE, dd.MM.", Locale.GERMANY).format(date);
-        } catch (ParseException ignored) {
-            // Fallback below keeps the last saved value visible even if the date is malformed.
-        }
-        return isoDate == null || isoDate.isEmpty() ? "Tag " + (index + 1) : isoDate;
-    }
-
-    private static String contextFreeDayPlaceholder(int index) {
-        if (index == 0) return "Heute   ·   --° / --°";
-        if (index == 1) return "Morgen   ·   --° / --°";
-        return "Tag " + (index + 1) + "   ·   --° / --°";
+    private static int weatherDrawable(int code) {
+        if (code == 0) return R.drawable.weather_clear;
+        if (code == 1 || code == 2) return R.drawable.weather_partly_cloudy;
+        if (code == 3) return R.drawable.weather_cloudy;
+        if (code == 45 || code == 48) return R.drawable.weather_fog;
+        if (code >= 51 && code <= 67) return R.drawable.weather_rain;
+        if (code >= 71 && code <= 77) return R.drawable.weather_snow;
+        if (code >= 80 && code <= 82) return R.drawable.weather_showers;
+        if (code >= 85 && code <= 86) return R.drawable.weather_snow;
+        if (code >= 95) return R.drawable.weather_thunder;
+        return R.drawable.weather_partly_cloudy;
     }
 
     private static void refreshInBackground(Context context, AppWidgetManager manager, int[] ids,

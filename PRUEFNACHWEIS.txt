@@ -1,17 +1,24 @@
-Wetter-WE 1.1 - Prüfnachweis
+Wetter-WE 1.2 – Prüfnachweis
 Stand: 08.12.2026
 
-Erfolgreich ausgeführt:
-- Projektvalidator: 16 XML-Dateien, 6 Java-Dateien, 45 Ressourcen und 36 IDs; keine fehlenden Ressourcen oder Strukturfehler.
-- Separate XML-Prüfung: alle 16 XML-Dateien erfolgreich geparst.
-- GitHub-Actions-YAML: erfolgreich geparst; Build-Job vorhanden.
-- Java-Kompilationsprüfung mit lokalen Android-/JSON-API-Stubs und UTF-8: alle 6 Produktionsquellen erfolgreich kompiliert.
-- Unverändert gegenüber dem gelieferten Projekt: MainActivity.java, WeatherClient.java, WeatherData.java und WeatherText.java.
-- Widget-Inventar: genau ein Widget-Layout und genau eine Provider-Konfiguration; fünf Stunden-Slots und fünf Tageszeilen vorhanden.
-- Java-Ressourcenreferenzen: alle 36 R.id-Verweise auf vorhandene IDs aufgelöst.
-- Paketstruktur: ausschließlich com.softstar.wetterwe; keine alte de.softstar-Paketkopie vorhanden.
-- Signatur: Alias, Kennwörter, Dokumentation und Zertifikat-Fingerabdruck stimmen überein.
-- Workflow-Kompatibilität: AGP 8.9.1, Gradle 8.11.1, Java 17, compile/target SDK 35 und Build Tools 35.0.0 sind zusammenhängend konfiguriert.
+Erfolgreich geprüft:
+- 48 Projektdateien vorhanden (ohne temporäre Build-Dateien)
+- 18 Android-XML-Dateien sind wohlgeformt
+- 6 Java-Dateien in genau einem Paket: com.softstar.wetterwe
+- Version 1.2 / versionCode 12 gesetzt
+- 68 Android-Ressourcen und 54 IDs abgeglichen
+- genau ein Widget-Layout und eine Widget-Konfiguration
+- fünf Stunden- und fünf Tageswerte werden gespeichert und angezeigt
+- 8 transparente Wetterillustrationen vollständig vorhanden
+- deutsche Tagesnamen und Wettercode-Zuordnung getestet
+- funktionierende App-/Open-Meteo-Dateien unverändert
+- GitHub-Actions-YAML syntaktisch geparst und Build-Job geprüft
+- stabile JKS-Datei enthält einen PrivateKeyEntry
+- Zertifikat SHA-256: b1b23d1245913bf10153965ed324924ec0b3d9210c0a514fac481fbc43db354d
 
-Lokale Build-Grenze:
-In dieser Ausführungsumgebung waren weder Gradle noch das Android SDK installiert; Downloads der Tool-Distributionen waren blockiert. Deshalb wurde hier keine APK erzeugt. Der eingecheckte GitHub-Actions-Workflow führt Projektvalidator, Schlüsselfingerabdruckprüfung, Android Lint, assembleDebug, apksigner, aapt2 und den Artefakt-Upload aus.
+Noch durch GitHub Actions auszuführen:
+- vollständiger Android-SDK-Build der APK
+- apksigner-Prüfung der erzeugten APK
+- aapt2-Prüfung von Paketname, Label und Start-Activity
+
+Diese Schritte sind in .github/workflows/android.yml automatisiert.

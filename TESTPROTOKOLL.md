@@ -1,36 +1,37 @@
-# Testprotokoll Wetter-WE 1.1
+# Testprotokoll Wetter-WE 1.2
 
-## Automatische Projektprüfung
+## Erfolgreich ausgeführte automatische Prüfungen
 
-`python3 tools/validate_project.py` prüft unter anderem:
+- 18 Android-XML-Dateien einschließlich Manifest erfolgreich geparst
+- 6 Java-Quelldateien, genau ein Paket `com.softstar.wetterwe`
+- 68 Android-Ressourcen und 54 IDs projektweit abgeglichen
+- keine fehlenden Java-, Layout-, String-, Farb-, Drawable- oder Widget-Info-Referenzen
+- genau ein Widget-Layout und genau eine Widget-Konfiguration
+- 8 Wetterillustrationen: jeweils 256 × 256 px, RGBA und transparenter Hintergrund
+- geänderte Java-Quellen mit Java 17 und `-Xlint:all` gegen Android-API-Stubs kompiliert
+- Speichertest: genau fünf Stunden- und fünf Tageswerte werden vollständig persistiert
+- Zuordnungstest: Open-Meteo-Wettercodes wählen die vorgesehenen Wettergrafiken
+- Datumstest: `Heute`, `Morgen` und deutsche Wochentage werden korrekt gebildet
+- GitHub-Actions-YAML erfolgreich geparst; Build-Job vorhanden
+- Test-Signaturschlüssel als `PrivateKeyEntry` geprüft
+- unveränderte Wetterpipeline per Dateivergleich bestätigt
 
-- XML-Syntax aller Ressourcen und des Manifests
-- jede XML- und Java-Ressourcenreferenz
-- eindeutige IDs und übereinstimmende Java-Pakete/Pfade
-- Manifest-Klassen und `android:exported`
-- Internet- und Netzwerkberechtigungen
-- zulässige Dimensionswerte
-- Paketname, Version, SDK-Stufen, Java 17, Signatur und Workflow
-- genau ein Widget-Layout und genau eine Widget-Provider-Konfiguration
-- Forecast-IDs für fünf Stunden und fünf Tage
+Ausführen der Projektprüfung:
 
-## GitHub-Actions-Build
+```bash
+python3 tools/validate_project.py
+```
 
-Der Workflow führt in dieser Reihenfolge aus:
+## Grenze der lokalen Prüfung
 
-1. Projektvorprüfung
-2. `:app:lintDebug`
-3. `:app:assembleDebug`
-4. Signaturprüfung mit `apksigner`
-5. APK-Metadatenprüfung mit `aapt2`
-6. Upload des APK-Artefakts
+In der Ausführungsumgebung waren Gradle und Android SDK nicht vorinstalliert; externe Downloads der Binärpakete wurden vom Sandbox-Netzwerk mit HTTP 403 blockiert. Ein vollständiger lokaler APK-Build konnte deshalb nicht ausgeführt werden. Der enthaltene GitHub-Actions-Workflow installiert die festgelegten Werkzeuge und führt `:app:clean :app:assembleDebug`, `apksigner` und `aapt2` aus.
 
-## Empfohlener Gerätetest
+## Gerätetest nach erfolgreichem GitHub-Build
 
-1. APK auf einem Android-Gerät installieren und die App öffnen.
-2. Einen Ort suchen; aktuelles Wetter, Stundenliste und 5-Tage-Liste prüfen.
-3. Das Widget hinzufügen und auf ausreichende Höhe ziehen.
-4. Prüfen: Ort, aktuelles Wetter, fünf Stunden und fünf Tageszeilen werden angezeigt.
-5. Widget antippen; die App muss sich öffnen.
-6. Eine neue Stadt in der App laden; das Widget muss danach denselben Ort zeigen.
-7. Netzwerk deaktivieren und Widget aktualisieren lassen; der letzte erfolgreiche Stand muss sichtbar bleiben.
+1. APK auf dem Zielgerät installieren.
+2. App öffnen, Ort suchen und aktuelle Daten, Stunden- und 5-Tage-Liste prüfen.
+3. Altes Widget entfernen und das neue Widget in 8 × 5 Zellen hinzufügen.
+4. Uhrzeit, deutsches Datum, Ort, aktuelle Wettergrafik und Temperatur prüfen.
+5. Alle fünf Stundenkarten und alle fünf Tageskarten prüfen.
+6. Widget antippen; die App muss sich öffnen.
+7. WLAN/Mobilfunk kurz deaktivieren; der zuletzt gespeicherte Stand muss sichtbar bleiben.

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Wetter-WE</string>
-    <string name="screen_title">Wetter-WE 1.1</string>
+    <string name="screen_title">Wetter-WE 1.2</string>
     <string name="city_hint">Ort eingeben, z. B. München</string>
     <string name="search">Wetter laden</string>
     <string name="loading">Wetterdaten werden geladen …</string>
@@ -19,8 +19,9 @@
     <string name="weather_icon_description">Wettersymbol</string>
     <string name="test_forecast_short">Heute sonnig</string>
     <string name="test_temperature">21 °C</string>
-    <string name="widget_updated">Stand %1$s</string>
-    <string name="widget_hourly_title">Stündlicher Verlauf</string>
-    <string name="widget_daily_title">5-Tage-Vorschau</string>
-    <string name="widget_description">Wetter-WE Widget</string>
+    <string name="widget_updated">Stand %1$s Uhr · Antippen zum Öffnen</string>
+    <string name="widget_description">Großes Wetter-WE Tablet-Widget mit Uhrzeit und Vorhersage</string>
+    <string name="widget_current_details">Gefühlt %1$.0f° · Wind %2$.0f km/h</string>
+    <string name="widget_details_placeholder">Gefühlt --° · Wind -- km/h</string>
+    <string name="widget_hourly_title">Die nächsten fünf Stunden</string>
 </resources>

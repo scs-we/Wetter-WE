@@ -1,32 +1,32 @@
-# Wetter-WE 1.1
+# Wetter-WE 1.2 – großes Tablet-Widget
 
-Android-Wetter-App mit Homescreen-Widget und Wetterdaten von Open-Meteo.
+Wetter-WE 1.2 behält die funktionierende Open-Meteo-Wetterabfrage und die bestehende App bei und gestaltet das Homescreen-Widget für ein 15,6-Zoll-Tablet im Querformat neu.
 
-## Funktionsumfang
+## Neues Widget
 
-- unveränderte Ortssuche und Open-Meteo-Abfrage der vorhandenen App
-- aktuelles Wetter in App und Widget
-- 24-Stunden-Verlauf und 5-Tage-Vorschau in der App
-- fünf direkt aufeinanderfolgende Stunden und die vollständige 5-Tage-Vorschau im Widget
-- persistente Widget-Daten: Der letzte erfolgreiche Stand bleibt bei Netzwerkfehlern sichtbar
-- automatische Widget-Aktualisierung alle 30 Minuten; Antippen öffnet die App
+- leuchtend blauer, abgerundeter Hintergrund
+- große, automatisch laufende Uhrzeit und deutsches Datum
+- deutlich sichtbarer Ort, aktuelle Temperatur, Wetterlage, gefühlte Temperatur und Wind
+- acht eigene, transparente Wetterillustrationen für Sonne, Wolken, Nebel, Regen, Schauer, Schnee und Gewitter
+- fünf aufeinanderfolgende Stunden mit Uhrzeit, Wettergrafik und Temperatur
+- fünf Tage mit deutschem Tagesnamen, Wettergrafik, Höchst- und Tiefsttemperatur
+- letzter erfolgreicher Wetterstand bleibt bei einem Netzwerkfehler sichtbar
+- Antippen des Widgets öffnet weiterhin die App
 
-## Konsistenter Projektstand
+Eine Designvorschau liegt als `WIDGET-VORSCHAU.png` bei.
 
-Es gibt genau ein Java-Paket (`com.softstar.wetterwe`), einen Widget-Provider, ein Widget-Layout (`widget_wetter.xml`) und eine Provider-Konfiguration (`wetter_widget_info.xml`). Die alten parallelen Dateien `widget_weather.xml` und `weather_widget_info.xml` wurden entfernt.
+## Bewusst unverändert
 
-## Lokale Vorprüfung
+`MainActivity.java`, `WeatherClient.java`, `WeatherData.java`, `WeatherText.java`, `activity_main.xml` und `AndroidManifest.xml` entsprechen dem gelieferten, funktionierenden Stand. Die Open-Meteo-Endpunkte und die Ortssuche wurden nicht ausgetauscht.
 
-```bash
-python3 tools/validate_project.py
-```
+## GitHub Actions
 
-## Build in GitHub Actions
-
-Nach einem Push auf `main` startet **Wetter-WE 1.1 APK**. Der Workflow führt Projektprüfung, Android Lint und Debug-Build aus, prüft die APK-Signatur sowie das APK-Metadatenformat und veröffentlicht das Artefakt `Wetter-WE-1.1-APK`.
+Ein Push auf `main` startet den Workflow **Wetter-WE 1.2 APK**. Er prüft zuerst die Projektstruktur und baut anschließend mit Java 17, Gradle 8.13, Android SDK 35 und Build Tools 35.0.0. Das Ergebnis wird als Artifact **Wetter-WE-1.2-APK** bereitgestellt.
 
 ## Installation
 
-Falls Android eine Aktualisierung wegen einer abweichenden Signatur ablehnt, die ältere Testversion einmal deinstallieren. Version 1.1 verwendet weiterhin den im Projekt enthaltenen stabilen Testschlüssel.
+Nach der Installation der neuen APK das bestehende Widget am besten einmal vom Homescreen entfernen und neu hinzufügen. Dadurch übernimmt der Launcher die neue große Zielgröße von 8 × 5 Zellen. Das Widget kann anschließend an den verfügbaren Querformat-Platz angepasst werden.
 
-> Der Schlüssel in `signing/wetter-we-test.jks` ist ausschließlich für Tests bestimmt und darf nicht für eine produktiv verteilte App verwendet werden.
+## Sicherheitshinweis
+
+Der enthaltene Schlüssel ist ausschließlich ein privater Testschlüssel. Er darf nicht für eine produktiv verteilte App verwendet werden.
