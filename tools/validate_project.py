@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import sys
 import xml.etree.ElementTree as ET
+import hashlib
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -199,8 +200,8 @@ if manifest_root is not None:
 app_gradle = (APP / "build.gradle").read_text(encoding="utf-8") if (APP / "build.gradle").is_file() else ""
 checks = {
     "applicationId 'com.softstar.wetterwe'": "Paketname",
-    "versionCode 15": "versionCode",
-    "versionName '1.5'": "versionName",
+    "versionCode 19": "versionCode",
+    "versionName '1.9'": "versionName",
     "compileSdk 35": "compileSdk",
     "minSdk 26": "minSdk",
     "targetSdk 35": "targetSdk",
@@ -210,6 +211,89 @@ checks = {
 for needle, description in checks.items():
     if needle not in app_gradle:
         fail(f"Gradle-Konfiguration fehlt/abweichend: {description}")
+
+# Version 1.9 must reproduce the typography and proportions of the working
+# 1.8 reference APK exactly. These counts correspond to the five hour cards
+# and five day cards in the single widget layout.
+widget_text = widget_layout.read_text(encoding="utf-8") if widget_layout.is_file() else ""
+typography_counts = {
+    'android:textSize="52sp"': 1,
+    'android:textSize="32sp"': 5,
+    'android:textSize="42sp"': 5,
+    'android:textSize="34sp"': 5,
+    'android:textSize="30sp"': 5,
+    'android:lineSpacingExtra="6dp"': 5,
+    'android:maxLines="4"': 5,
+}
+for needle, expected_count in typography_counts.items():
+    actual_count = widget_text.count(needle)
+    if actual_count != expected_count:
+        fail(f"1.8-Typografie weicht ab: {needle} kommt {actual_count} statt {expected_count} Mal vor")
+
+if widget_root is not None:
+    by_id = {element.attrib.get(ANDROID + "id", ""): element for element in widget_root.iter()}
+    exact_sizes = {"@+id/widget_temperature": "52sp"}
+    for slot in range(1, 6):
+        exact_sizes[f"@+id/widget_hour_{slot}_time"] = "32sp"
+        exact_sizes[f"@+id/widget_hour_{slot}_temp"] = "42sp"
+        exact_sizes[f"@+id/widget_day_{slot}_range"] = "34sp"
+        exact_sizes[f"@+id/widget_day_{slot}_detail"] = "30sp"
+    for view_id, expected_size in exact_sizes.items():
+        element = by_id.get(view_id)
+        actual_size = None if element is None else element.attrib.get(ANDROID + "textSize")
+        if actual_size != expected_size:
+            fail(f"1.8-Typografie weicht ab: {view_id} hat {actual_size!r} statt {expected_size}")
+    forecast = by_id.get("@+id/widget_forecast")
+    if forecast is None or forecast.attrib.get(ANDROID + "textSize") != "17sp":
+        fail("Nicht angeforderte Abweichung: widget_forecast muss bei 17sp bleiben")
+    for slot in range(1, 6):
+        element = by_id.get(f"@+id/widget_day_{slot}_detail")
+        if element is None:
+            continue
+        if element.attrib.get(ANDROID + "lineSpacingExtra") != "6dp":
+            fail(f"1.8-Zeilenabstand weicht ab: widget_day_{slot}_detail")
+        if element.attrib.get(ANDROID + "maxLines") != "4":
+            fail(f"1.8-Zeilenanzahl weicht ab: widget_day_{slot}_detail")
+
+weather_text_path = JAVA / "com/softstar/wetterwe/WeatherText.java"
+provider_path = JAVA / "com/softstar/wetterwe/WetterWidgetProvider.java"
+weather_text_source = weather_text_path.read_text(encoding="utf-8") if weather_text_path.is_file() else ""
+provider_source = provider_path.read_text(encoding="utf-8") if provider_path.is_file() else ""
+for symbol in ("🌤", "🌧", "🌨", "⛈", "🌫"):
+    if symbol not in weather_text_source:
+        fail(f"Detail-Wettersymbol fehlt: {symbol}")
+if "WeatherText.detailIcon(codes.get(index))" not in provider_source:
+    fail("Der untere Tagesverlauf verwendet nicht die isolierte detailIcon-Zuordnung")
+if provider_source.count("WeatherText.detailIcon(") != 1:
+    fail("detailIcon darf ausschließlich im unteren Tagesverlauf verwendet werden")
+
+# Guard the parts that must remain byte-identical to the uploaded 1.5 source
+# (and therefore to the functional 1.8 line, whose DEX/PNG payloads were equal).
+reference_hashes = {
+    "app/src/main/java/com/softstar/wetterwe/MainActivity.java": "c311381a0401e6711c1c8a380da5a00a1952ebf05c8ad5d7a5201d851be52387",
+    "app/src/main/java/com/softstar/wetterwe/WeatherClient.java": "ae73611dc954814a5b75452c08754920c5ca7ba3a231e9dae3f9b8964bb4125f",
+    "app/src/main/java/com/softstar/wetterwe/WeatherData.java": "ead5861f19a4aedda24320f97bee3b6784a3910878ce316da1b9f2233cad748e",
+    "app/src/main/java/com/softstar/wetterwe/WeatherStore.java": "390c1b3b7aaea0b523afbafb74d385bce61a4df066e667c43b503427f67a1649",
+    "app/src/main/res/drawable-nodpi/weather_clear.png": "591a5f9f7038925e45bcb3564f0ecedb4e31cfa04c78f4349f600c5a90f12ec2",
+    "app/src/main/res/drawable-nodpi/weather_cloudy.png": "481cdc7e721cbbcd4c4489b3ddce28391fe3371b9e5b981f11870a5cee6f96c9",
+    "app/src/main/res/drawable-nodpi/weather_fog.png": "f33cda7faf6673affdfdc00a9e5249f320d6d445bc5f613636f44304f72feb98",
+    "app/src/main/res/drawable-nodpi/weather_partly_cloudy.png": "b35f0405c9ff08b4ab64cae9580a081332603455ac26707a3d19e30e5dec2e4f",
+    "app/src/main/res/drawable-nodpi/weather_rain.png": "e2636c6bc4fb6f9e90f4f7b53956504cb0110421c3518fbfdf950e30080965c2",
+    "app/src/main/res/drawable-nodpi/weather_showers.png": "9b3568f2dfd1a76c97840d46cca60dd0948e5d521c79ab30b3e643eb9a155a1f",
+    "app/src/main/res/drawable-nodpi/weather_snow.png": "302c696cc2401c76a434395a0675292a1ccce8da75a52a5076baa8f7797a7d6d",
+    "app/src/main/res/drawable-nodpi/weather_thunder.png": "8dc2f55d5e2bf0a0ee38146782868bde9db48a767667deba995d2fe313da25bd",
+}
+for relative, expected_hash in reference_hashes.items():
+    path = ROOT / relative
+    if path.is_file():
+        actual_hash = hashlib.sha256(path.read_bytes()).hexdigest()
+        if actual_hash != expected_hash:
+            fail(f"Unbeabsichtigte Änderung an Referenzdatei: {relative}")
+
+icon_method = re.search(r"    static String icon\(int code\) \{.*?\n    \}", weather_text_source, re.DOTALL)
+if icon_method is None or hashlib.sha256(icon_method.group(0).encode("utf-8")).hexdigest() != \
+        "71b3ba03aaa7956688e4f4bc00b7e136fab30debbc291cbb9409526f830f1161":
+    fail("Die globale WeatherText.icon-Zuordnung wurde unbeabsichtigt verändert")
 
 workflow_path = ROOT / ".github/workflows/android.yml"
 if workflow_path.is_file():

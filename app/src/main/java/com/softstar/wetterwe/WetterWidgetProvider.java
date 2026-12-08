@@ -149,7 +149,7 @@ public final class WetterWidgetProvider extends AppWidgetProvider {
                 temps.append("  ·  ");
             }
             int index = indexOf(times, search[point], count);
-            symbols.append(index >= 0 ? WeatherText.icon(codes.get(index)) : "·");
+            symbols.append(index >= 0 ? WeatherText.detailIcon(codes.get(index)) : "·");
             temps.append(index >= 0 ? compactTemperature(temperatures.get(index)) : "--°");
         }
         return String.join("  ·  ", labels) + "\n" + symbols + "\n" + temps;

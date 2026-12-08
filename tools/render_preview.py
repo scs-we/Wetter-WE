@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "WIDGET-VORSCHAU-1.5.png"
+OUT = ROOT / "WIDGET-VORSCHAU-1.9.png"
 ASSETS = ROOT / "app/src/main/res/drawable-nodpi"
 W, H = 1600, 900
 
@@ -70,9 +70,9 @@ for i, (tm, ico, temp) in enumerate(hours):
 # Five large day cards (53%), each with four checkpoints in one compact block.
 d.text((28, 444), "5-TAGE-VORSCHAU · TAGESVERLAUF 06 / 12 / 18 / 00 UHR", font=font(17, True), fill=(217, 242, 255, 255))
 days = [
-    ("Heute", "snow", "1°", "−4°", [("06", "☁", "−3°"), ("12", "❄", "0°"), ("18", "❄", "−1°"), ("00", "☁", "−2°")]),
+    ("Heute", "snow", "1°", "−4°", [("06", "☁", "−3°"), ("12", "🌨", "0°"), ("18", "🌨", "−1°"), ("00", "☁", "−2°")]),
     ("Morgen", "partly_cloudy", "3°", "−2°", [("06", "☁", "−2°"), ("12", "☀", "2°"), ("18", "☁", "0°"), ("00", "☁", "−1°")]),
-    ("Donnerstag", "rain", "5°", "1°", [("06", "☁", "1°"), ("12", "☂", "4°"), ("18", "☂", "3°"), ("00", "☁", "2°")]),
+    ("Donnerstag", "rain", "5°", "1°", [("06", "☁", "1°"), ("12", "🌧", "4°"), ("18", "🌧", "3°"), ("00", "☁", "2°")]),
     ("Freitag", "cloudy", "4°", "0°", [("06", "☁", "0°"), ("12", "☁", "3°"), ("18", "☁", "2°"), ("00", "☁", "1°")]),
     ("Samstag", "clear", "6°", "−1°", [("06", "☁", "−1°"), ("12", "☀", "5°"), ("18", "☀", "2°"), ("00", "☁", "0°")]),
 ]

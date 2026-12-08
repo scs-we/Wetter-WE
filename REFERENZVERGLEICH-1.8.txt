@@ -1,0 +1,36 @@
+Wetter-WE – Referenzvergleich Original 1.5 / Original 1.8
+
+Referenzdateien:
+- Wetter-WE-1.5.apk
+  SHA-256: 060cae10684a00ffa50e56c08c9eae56f4f76333232081f0801656e27ae2fa9b
+- Wetter-WE-1.8.apk
+  SHA-256: dcfa394087bca071199cd79a657fe39a30d5421301ffd9ff9d424af68ea9ca54
+
+APK-Inhalt:
+- exakt geänderte Einträge: AndroidManifest.xml, res/layout/widget_wetter.xml
+- classes.dex: bytegleich
+- classes2.dex: bytegleich
+- 8 PNG-Wettergrafiken: alle bytegleich
+
+Manifest:
+- 1.5: versionCode 15, versionName 1.5
+- 1.8: versionCode 18, versionName 1.8
+- Paket in beiden: com.softstar.wetterwe
+
+Layoutänderungen 1.5 -> 1.8:
+- widget_temperature: 36sp -> 52sp
+- widget_hour_1_time bis widget_hour_5_time: 17sp -> 32sp
+- widget_hour_1_temp bis widget_hour_5_temp: 23sp -> 42sp
+- widget_day_1_range bis widget_day_5_range: 17sp -> 34sp
+- widget_day_1_detail bis widget_day_5_detail: 15sp -> 30sp
+- Detailfelder maxLines: 3 -> 4
+- Detailfelder lineSpacingExtra: 3dp -> 6dp
+- alle übrigen Layoutattribute: unverändert
+
+Signatur:
+- APK-Signaturschema: v2
+- Zertifikat SHA-256 1.5: b1b23d1245913bf10153965ed324924ec0b3d9210c0a514fac481fbc43db354d
+- Zertifikat SHA-256 1.8: b1b23d1245913bf10153965ed324924ec0b3d9210c0a514fac481fbc43db354d
+- Projekt-Keystore:             b1b23d1245913bf10153965ed324924ec0b3d9210c0a514fac481fbc43db354d
+
+Ermittelt am 08.12.2026 durch direkten ZIP-, Binär-XML- und APK-v2-Signaturvergleich.

@@ -1,38 +1,58 @@
-# Wetter-WE 1.5 – Tablet-Widget mit Tagesverlauf
+# Wetter-WE 1.9 – funktionierende 1.8-Basis mit einheitlichem Tagesverlauf
 
-Version 1.5 entwickelt das stabile Widget-Konzept der funktionierenden 1.4/1.2-Linie vorsichtig weiter. Die App, die Ortssuche, die Open-Meteo-Abfrage, die gespeicherte letzte Wetterlage und die 30-Minuten-Widget-Aktualisierung bleiben erhalten.
+Dieses Projekt rekonstruiert den nachweislich funktionierenden Stand **1.8** aus dem Quellstand 1.5 und ändert ausschließlich die Symbolausgabe in der untersten Detailzeile der fünf Tageskarten.
 
-## Widget-Aufteilung
+## Unverändert aus der funktionierenden Version 1.8
 
-- **22 % Kopf:** Uhrzeit, Datum, Ort und aktuelles Wetter
-- **25 % Stunden:** fünf große Karten für die nächsten Stunden
-- **53 % Tage:** fünf große Tageskarten
-- Jede Tageskarte enthält Tagesname, Wettergrafik, Maximum/Minimum sowie einen Verlauf für **06, 12, 18 und 00 Uhr**.
+- Paket: `com.softstar.wetterwe`
+- gesamte Wetterabfrage, Speicherung, Aktualisierung und Widget-Logik
+- Widget-Aufteilung: 22 % Kopf, 25 % Stunden, 53 % Tage
+- aktuelle Temperatur: 52 sp
+- Stundenkarten: Uhrzeit 32 sp, Temperatur 42 sp
+- Tageskarten: Maximum/Minimum 34 sp, Detailblock 30 sp
+- Detailblock: maximal vier Zeilen, 6 dp zusätzlicher Zeilenabstand
+- sämtliche PNG-Wettergrafiken und ihre Größen
 
-Die vier Zeitpunkte einer Tageskarte werden bewusst in **einem einzigen TextView** ausgegeben. Dadurch hat das Layout trotz der zusätzlichen Informationen nur **64 Views** und bleibt sogar kleiner als die funktionierende Version 1.2 mit 67 Views.
+Die Werte wurden nicht geschätzt, sondern durch einen Attributvergleich der kompilierten Layouts aus den gelieferten Original-APKs 1.5 und 1.8 ermittelt. Zwischen diesen beiden APKs waren nur Manifest und `widget_wetter.xml` verschieden; beide DEX-Dateien und sämtliche Wettergrafiken waren bytegleich.
 
-## RemoteViews-Sicherheit
+## Einzige funktionale Änderung in 1.9
 
-`widget_wetter.xml` verwendet ausschließlich:
+Nur `WetterWidgetProvider.detailLine(...)` verwendet jetzt die neue, getrennte Zuordnung `WeatherText.detailIcon(...)`:
 
-- `LinearLayout`
-- `TextView`
-- `ImageView`
-- `TextClock`
+- klar: `☀`
+- heiter/leicht bewölkt: `🌤`
+- bewölkt: `☁`
+- Nebel: `🌫`
+- Regen/Schauer: `🌧`
+- Schnee/Schneeschauer: `🌨`
+- Gewitter: `⛈`
 
-Es gibt keine `View`-, `Space`-, Constraint-, Animations- oder benutzerdefinierten Elemente. Die maximale Verschachtelung beträgt 5.
+Die bisherige Methode `WeatherText.icon(...)` bleibt unverändert und wird weiterhin von der App-Oberfläche und dem Datenspeicher benutzt. Dadurch ist die Änderung ausdrücklich auf den unteren Tagesverlauf des Widgets begrenzt.
 
-## Vorschau
+## Version und Updatepfad
 
-`WIDGET-VORSCHAU-1.5.png` zeigt die beabsichtigte Darstellung auf einem großen Tablet im Querformat. Wetterwerte und Schriftmetriken können auf dem Gerät geringfügig abweichen.
+- Version: **1.9**
+- `versionCode`: **19**
+- Paketname: `com.softstar.wetterwe`
+- Signaturschlüssel: derselbe Schlüssel wie bei der gelieferten Original-APK 1.8
+- Zertifikat SHA-256: `B1:B2:3D:12:45:91:3B:F1:01:53:96:5E:D3:24:92:4E:C0:B3:D9:21:0C:0A:51:4F:AC:48:1F:BC:43:DB:35:4D`
+
+Damit ist der erzeugte Build für ein direktes Update über 1.8 ausgelegt. Eine APK gilt erst nach erfolgreichem Gradle-Build und den Signatur-/Paketprüfungen im Workflow als freigegeben.
 
 ## Build
 
-Der GitHub-Workflow baut mit Java 17, Gradle 8.11.1, Android Gradle Plugin 8.9.1 und Android SDK 35. Er prüft zuerst das Projekt, erstellt anschließend die APK und validiert Signatur und Paketdaten.
+Der Workflow `.github/workflows/android.yml` baut regulär aus dem Java-Quellcode mit Java 17, Gradle 8.11.1, Android Gradle Plugin 8.9.1 und Android SDK 35. Anschließend prüft er Signaturzertifikat, Paketname, Versionscode und Versionsname.
 
-1. Projektinhalt in das bestehende Repository hochladen.
-2. GitHub Actions abwarten.
-3. Das Artefakt `Wetter-WE-1.5-APK` herunterladen.
-4. Erst nach Freigabe der Vorschau über die vorhandene Installation installieren.
+Lokal vorprüfen:
 
-Der enthaltene Testschlüssel ist derselbe Schlüssel, dessen Zertifikat in den bereitgestellten APKs 1.2 und 1.3 gefunden wurde. Damit bleibt die Updatefähigkeit erhalten.
+```bash
+python3 tools/validate_project.py
+```
+
+Vollständig bauen:
+
+```bash
+gradle :app:clean :app:assembleDebug --stacktrace --warning-mode all
+```
+
+Der geprüfte Workflow veröffentlicht das Artefakt `Wetter-WE-1.9-APK`.

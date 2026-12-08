@@ -99,7 +99,7 @@
                     android:includeFontPadding="false"
                     android:text="@string/test_temperature"
                     android:textColor="@color/white"
-                    android:textSize="36sp"
+                    android:textSize="52sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -164,7 +164,7 @@
                     android:layout_height="wrap_content"
                     android:text="--:--"
                     android:textColor="@color/widget_text_secondary"
-                    android:textSize="17sp"
+                    android:textSize="32sp"
                     android:textStyle="bold" />
 
                 <ImageView
@@ -181,7 +181,7 @@
                     android:layout_height="wrap_content"
                     android:text="--°"
                     android:textColor="@color/white"
-                    android:textSize="23sp"
+                    android:textSize="42sp"
                     android:textStyle="bold" />
             </LinearLayout>
             <LinearLayout
@@ -200,7 +200,7 @@
                     android:layout_height="wrap_content"
                     android:text="--:--"
                     android:textColor="@color/widget_text_secondary"
-                    android:textSize="17sp"
+                    android:textSize="32sp"
                     android:textStyle="bold" />
 
                 <ImageView
@@ -217,7 +217,7 @@
                     android:layout_height="wrap_content"
                     android:text="--°"
                     android:textColor="@color/white"
-                    android:textSize="23sp"
+                    android:textSize="42sp"
                     android:textStyle="bold" />
             </LinearLayout>
             <LinearLayout
@@ -236,7 +236,7 @@
                     android:layout_height="wrap_content"
                     android:text="--:--"
                     android:textColor="@color/widget_text_secondary"
-                    android:textSize="17sp"
+                    android:textSize="32sp"
                     android:textStyle="bold" />
 
                 <ImageView
@@ -253,7 +253,7 @@
                     android:layout_height="wrap_content"
                     android:text="--°"
                     android:textColor="@color/white"
-                    android:textSize="23sp"
+                    android:textSize="42sp"
                     android:textStyle="bold" />
             </LinearLayout>
             <LinearLayout
@@ -272,7 +272,7 @@
                     android:layout_height="wrap_content"
                     android:text="--:--"
                     android:textColor="@color/widget_text_secondary"
-                    android:textSize="17sp"
+                    android:textSize="32sp"
                     android:textStyle="bold" />
 
                 <ImageView
@@ -289,7 +289,7 @@
                     android:layout_height="wrap_content"
                     android:text="--°"
                     android:textColor="@color/white"
-                    android:textSize="23sp"
+                    android:textSize="42sp"
                     android:textStyle="bold" />
             </LinearLayout>
             <LinearLayout
@@ -308,7 +308,7 @@
                     android:layout_height="wrap_content"
                     android:text="--:--"
                     android:textColor="@color/widget_text_secondary"
-                    android:textSize="17sp"
+                    android:textSize="32sp"
                     android:textStyle="bold" />
 
                 <ImageView
@@ -325,7 +325,7 @@
                     android:layout_height="wrap_content"
                     android:text="--°"
                     android:textColor="@color/white"
-                    android:textSize="23sp"
+                    android:textSize="42sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
@@ -393,7 +393,7 @@
                     android:gravity="center"
                     android:text="↑ --°   ↓ --°"
                     android:textColor="@color/widget_text_secondary"
-                    android:textSize="17sp"
+                    android:textSize="34sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -405,13 +405,13 @@
                     android:fontFamily="sans"
                     android:gravity="center"
                     android:includeFontPadding="false"
-                    android:lineSpacingExtra="3dp"
-                    android:maxLines="3"
+                    android:lineSpacingExtra="6dp"
+                    android:maxLines="4"
                     android:text="06  ·  12  ·  18  ·  00
 ·  ·  ·  ·  ·  ·  ·
 --°  ·  --°  ·  --°  ·  --°"
                     android:textColor="@color/white"
-                    android:textSize="15sp" />
+                    android:textSize="30sp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="0dp"
@@ -450,7 +450,7 @@
                     android:gravity="center"
                     android:text="↑ --°   ↓ --°"
                     android:textColor="@color/widget_text_secondary"
-                    android:textSize="17sp"
+                    android:textSize="34sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -462,13 +462,13 @@
                     android:fontFamily="sans"
                     android:gravity="center"
                     android:includeFontPadding="false"
-                    android:lineSpacingExtra="3dp"
-                    android:maxLines="3"
+                    android:lineSpacingExtra="6dp"
+                    android:maxLines="4"
                     android:text="06  ·  12  ·  18  ·  00
 ·  ·  ·  ·  ·  ·  ·
 --°  ·  --°  ·  --°  ·  --°"
                     android:textColor="@color/white"
-                    android:textSize="15sp" />
+                    android:textSize="30sp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="0dp"
@@ -507,7 +507,7 @@
                     android:gravity="center"
                     android:text="↑ --°   ↓ --°"
                     android:textColor="@color/widget_text_secondary"
-                    android:textSize="17sp"
+                    android:textSize="34sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -519,13 +519,13 @@
                     android:fontFamily="sans"
                     android:gravity="center"
                     android:includeFontPadding="false"
-                    android:lineSpacingExtra="3dp"
-                    android:maxLines="3"
+                    android:lineSpacingExtra="6dp"
+                    android:maxLines="4"
                     android:text="06  ·  12  ·  18  ·  00
 ·  ·  ·  ·  ·  ·  ·
 --°  ·  --°  ·  --°  ·  --°"
                     android:textColor="@color/white"
-                    android:textSize="15sp" />
+                    android:textSize="30sp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="0dp"
@@ -564,7 +564,7 @@
                     android:gravity="center"
                     android:text="↑ --°   ↓ --°"
                     android:textColor="@color/widget_text_secondary"
-                    android:textSize="17sp"
+                    android:textSize="34sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -576,13 +576,13 @@
                     android:fontFamily="sans"
                     android:gravity="center"
                     android:includeFontPadding="false"
-                    android:lineSpacingExtra="3dp"
-                    android:maxLines="3"
+                    android:lineSpacingExtra="6dp"
+                    android:maxLines="4"
                     android:text="06  ·  12  ·  18  ·  00
 ·  ·  ·  ·  ·  ·  ·
 --°  ·  --°  ·  --°  ·  --°"
                     android:textColor="@color/white"
-                    android:textSize="15sp" />
+                    android:textSize="30sp" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="0dp"
@@ -621,7 +621,7 @@
                     android:gravity="center"
                     android:text="↑ --°   ↓ --°"
                     android:textColor="@color/widget_text_secondary"
-                    android:textSize="17sp"
+                    android:textSize="34sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -633,13 +633,13 @@
                     android:fontFamily="sans"
                     android:gravity="center"
                     android:includeFontPadding="false"
-                    android:lineSpacingExtra="3dp"
-                    android:maxLines="3"
+                    android:lineSpacingExtra="6dp"
+                    android:maxLines="4"
                     android:text="06  ·  12  ·  18  ·  00
 ·  ·  ·  ·  ·  ·  ·
 --°  ·  --°  ·  --°  ·  --°"
                     android:textColor="@color/white"
-                    android:textSize="15sp" />
+                    android:textSize="30sp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
