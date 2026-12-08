@@ -102,9 +102,9 @@ public final class MainActivity extends Activity {
 
     private void populateHourly(WeatherData data) {
         hourlyContainer.removeAllViews();
-        int firstHour = firstCurrentHour(data);
-        int endHour = Math.min(firstHour + 24, data.hourlyTimes.size());
-        for (int i = firstHour; i < endHour; i += 3) {
+        int first = firstCurrentHour(data);
+        int end = Math.min(first + 24, data.hourlyTimes.size());
+        for (int i = first; i < end; i += 3) {
             TextView item = makeForecastItem();
             String time = data.hourlyTimes.get(i);
             String hour = time.length() >= 16 ? time.substring(11, 16) : time;
@@ -115,8 +115,9 @@ public final class MainActivity extends Activity {
     }
 
     private int firstCurrentHour(WeatherData data) {
-        String current = data.currentTime == null ? "" : data.currentTime;
-        String currentHour = current.length() >= 13 ? current.substring(0, 13) : current;
+        if (data.currentTime == null) return 0;
+        String currentHour = data.currentTime.length() >= 13
+                ? data.currentTime.substring(0, 13) : data.currentTime;
         for (int i = 0; i < data.hourlyTimes.size(); i++) {
             String candidate = data.hourlyTimes.get(i);
             String candidateHour = candidate.length() >= 13 ? candidate.substring(0, 13) : candidate;

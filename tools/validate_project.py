@@ -60,6 +60,11 @@ for path in required:
 resources: dict[str, set[str]] = defaultdict(set)
 value_locations: dict[tuple[str, str], list[str]] = defaultdict(list)
 all_ids: set[str] = set()
+xml_binary_types = {"drawable", "mipmap", "raw", "font"}
+for asset in RES.rglob("*"):
+    folder = asset.parent.name.split("-")[0]
+    if asset.is_file() and folder in xml_binary_types and asset.suffix.lower() != ".xml":
+        resources[folder].add(asset.stem)
 xml_files = sorted(RES.rglob("*.xml")) + [MANIFEST]
 xml_roots: dict[Path, ET.Element] = {}
 
@@ -93,6 +98,32 @@ for path in xml_files:
 for (kind, name), locations in sorted(value_locations.items()):
     if len(locations) > 1:
         fail(f"Ressource doppelt definiert: @{kind}/{name} in {', '.join(locations)}")
+
+# Widgets run as RemoteViews inside the launcher. Keep the layout deliberately
+# small and restricted to classes supported by RemoteViews.
+widget_layout = RES / "layout/widget_wetter.xml"
+widget_root = xml_roots.get(widget_layout)
+if widget_root is not None:
+    allowed_widget_views = {"LinearLayout", "TextView", "ImageView", "TextClock"}
+    widget_views = list(widget_root.iter())
+    unsupported = sorted({element.tag for element in widget_views
+                          if element.tag not in allowed_widget_views})
+    if unsupported:
+        fail("Nicht RemoteViews-sichere Widget-Klassen: " + ", ".join(unsupported))
+    if len(widget_views) > 80:
+        fail(f"Widget zu komplex: {len(widget_views)} Views (Grenze 80)")
+
+    def tree_depth(element: ET.Element) -> int:
+        children = list(element)
+        return 1 if not children else 1 + max(tree_depth(child) for child in children)
+
+    depth = tree_depth(widget_root)
+    if depth > 6:
+        fail(f"Widget zu tief verschachtelt: Tiefe {depth} (Grenze 6)")
+
+for stale in (RES / "layout/widget_weather.xml", RES / "xml/weather_widget_info.xml"):
+    if stale.exists():
+        fail(f"Veraltete parallele Widget-Ressource vorhanden: {stale.relative_to(ROOT)}")
 
 ref_pattern = re.compile(r"(?<![A-Za-z0-9_])@(?P<plus>\+?)(?P<type>[A-Za-z0-9_]+)/(?P<name>[A-Za-z0-9_.]+)")
 for path in xml_files:
@@ -168,8 +199,8 @@ if manifest_root is not None:
 app_gradle = (APP / "build.gradle").read_text(encoding="utf-8") if (APP / "build.gradle").is_file() else ""
 checks = {
     "applicationId 'com.softstar.wetterwe'": "Paketname",
-    "versionCode 13": "versionCode",
-    "versionName '1.3'": "versionName",
+    "versionCode 15": "versionCode",
+    "versionName '1.5'": "versionName",
     "compileSdk 35": "compileSdk",
     "minSdk 26": "minSdk",
     "targetSdk 35": "targetSdk",
@@ -185,7 +216,7 @@ if workflow_path.is_file():
     workflow = workflow_path.read_text(encoding="utf-8")
     for needle in (
         "actions/checkout@v5", "actions/setup-java@v5", "android-actions/setup-android@v4",
-        "gradle-version: '8.13'", "platforms;android-35", "python3 tools/validate_project.py",
+        "gradle-version: '8.11.1'", "platforms;android-35", "python3 tools/validate_project.py",
         "gradle :app:clean :app:assembleDebug", "apksigner", "aapt2", "actions/upload-artifact@v4",
     ):
         if needle not in workflow:

@@ -7,11 +7,11 @@ final class WeatherData {
     String city;
     double latitude;
     double longitude;
-    String currentTime;
     double temperature;
     double apparentTemperature;
     double windSpeed;
     int weatherCode;
+    String currentTime;
     final List<String> hourlyTimes = new ArrayList<>();
     final List<Double> hourlyTemperatures = new ArrayList<>();
     final List<Integer> hourlyCodes = new ArrayList<>();

@@ -53,19 +53,20 @@ final class WeatherClient {
         data.city = city;
         data.latitude = latitude;
         data.longitude = longitude;
-        data.currentTime = current.optString("time", "");
         data.temperature = current.getDouble("temperature_2m");
         data.apparentTemperature = current.getDouble("apparent_temperature");
         data.windSpeed = current.getDouble("wind_speed_10m");
         data.weatherCode = current.getInt("weather_code");
+        data.currentTime = current.getString("time");
 
         JSONArray hourlyTimes = hourly.getJSONArray("time");
         JSONArray hourlyTemperatures = hourly.getJSONArray("temperature_2m");
         JSONArray hourlyCodes = hourly.getJSONArray("weather_code");
         int availableHours = Math.min(hourlyTimes.length(), Math.min(hourlyTemperatures.length(), hourlyCodes.length()));
-        // Alle sechs angeforderten Tage bleiben erhalten. Das Widget benötigt sie für
-        // die vier Tagespunkte 06, 12, 18 und 24 Uhr in jeder der fünf Tageskarten.
-        for (int i = 0; i < availableHours; i++) {
+        // Open-Meteo liefert die Stunden ab 00:00 Ortszeit. Sechs komplette Tage
+        // bleiben erhalten, damit jede Tageskarte 06/12/18/00 Uhr darstellen kann.
+        int endHour = Math.min(144, availableHours);
+        for (int i = 0; i < endHour; i++) {
             data.hourlyTimes.add(hourlyTimes.getString(i));
             data.hourlyTemperatures.add(hourlyTemperatures.getDouble(i));
             data.hourlyCodes.add(hourlyCodes.getInt(i));
@@ -91,7 +92,7 @@ final class WeatherClient {
         connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
         connection.setReadTimeout(READ_TIMEOUT_MS);
         connection.setRequestProperty("Accept", "application/json");
-        connection.setRequestProperty("User-Agent", "Wetter-WE/1.3");
+        connection.setRequestProperty("User-Agent", "Wetter-WE/1.5");
         try {
             int status = connection.getResponseCode();
             InputStream stream = status >= 200 && status < 300

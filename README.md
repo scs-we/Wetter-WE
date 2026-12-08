@@ -1,30 +1,38 @@
-# Wetter-WE 1.3 – Tablet-Widget
+# Wetter-WE 1.5 – Tablet-Widget mit Tagesverlauf
 
-Wetter-WE 1.3 behält die funktionierende Android-App, Ortssuche und Open-Meteo-Abfrage bei und überarbeitet gezielt das Homescreen-Widget für ein 15,6-Zoll-Cozyla-Tablet im Querformat.
+Version 1.5 entwickelt das stabile Widget-Konzept der funktionierenden 1.4/1.2-Linie vorsichtig weiter. Die App, die Ortssuche, die Open-Meteo-Abfrage, die gespeicherte letzte Wetterlage und die 30-Minuten-Widget-Aktualisierung bleiben erhalten.
 
-## Widget-Aufbau
+## Widget-Aufteilung
 
-- **25 % Kopfbereich:** laufende Uhr, deutsches Datum, Standort, aktuelles Wetter, gefühlte Temperatur, Wind und Aktualisierungszeit
-- **25 % Stundenbereich:** die nächsten fünf Stunden mit Uhrzeit, Vektorsymbol und Temperatur
-- **50 % 5-Tage-Bereich:** fünf große Tageskarten mit Tagesname, Hauptsymbol, Höchst-/Tiefstwert und Verlauf um 06, 12, 18 und 24 Uhr
-- Sieben skalierbare Wettergrafiken und sechs dezente statische, wetterabhängige Hintergründe
-- Automatische Widget-Aktualisierung im von Android unterstützten 30-Minuten-Intervall
-- Antippen des Widgets öffnet weiterhin die App
+- **22 % Kopf:** Uhrzeit, Datum, Ort und aktuelles Wetter
+- **25 % Stunden:** fünf große Karten für die nächsten Stunden
+- **53 % Tage:** fünf große Tageskarten
+- Jede Tageskarte enthält Tagesname, Wettergrafik, Maximum/Minimum sowie einen Verlauf für **06, 12, 18 und 00 Uhr**.
 
-`WIDGET-VORSCHAU-1.3.png` zeigt die beabsichtigte Querformat-Darstellung. Die tatsächliche Größe hängt vom Raster des verwendeten Launchers ab.
+Die vier Zeitpunkte einer Tageskarte werden bewusst in **einem einzigen TextView** ausgegeben. Dadurch hat das Layout trotz der zusätzlichen Informationen nur **64 Views** und bleibt sogar kleiner als die funktionierende Version 1.2 mit 67 Views.
 
-## Wichtig vor dem Upload
+## RemoteViews-Sicherheit
 
-Den bisherigen Repository-Inhalt vollständig ersetzen, damit die entfernten Parallelressourcen `widget_weather.xml` und `weather_widget_info.xml` nicht zurückbleiben. Der versteckte Ordner `.github` muss mit hochgeladen werden.
+`widget_wetter.xml` verwendet ausschließlich:
 
-## Build in GitHub
+- `LinearLayout`
+- `TextView`
+- `ImageView`
+- `TextClock`
 
-Nach dem Upload auf `main` startet **Wetter-WE 1.3 APK** automatisch. Bei Erfolg liegt unter **Artifacts** die Datei `Wetter-WE-1.3-APK`.
+Es gibt keine `View`-, `Space`-, Constraint-, Animations- oder benutzerdefinierten Elemente. Die maximale Verschachtelung beträgt 5.
 
-## Installation
+## Vorschau
 
-Nach dem Update das alte Widget einmal vom Homescreen entfernen und neu hinzufügen. Dadurch übernimmt der Launcher die neue große Zielgröße. Falls Android wegen einer abweichenden Signatur kein Update zulässt, muss die frühere Testversion einmal deinstalliert werden.
+`WIDGET-VORSCHAU-1.5.png` zeigt die beabsichtigte Darstellung auf einem großen Tablet im Querformat. Wetterwerte und Schriftmetriken können auf dem Gerät geringfügig abweichen.
 
-## Sicherheitshinweis
+## Build
 
-Der enthaltene Schlüssel ist ausschließlich ein Testschlüssel und darf nicht für eine produktiv verteilte App verwendet werden.
+Der GitHub-Workflow baut mit Java 17, Gradle 8.11.1, Android Gradle Plugin 8.9.1 und Android SDK 35. Er prüft zuerst das Projekt, erstellt anschließend die APK und validiert Signatur und Paketdaten.
+
+1. Projektinhalt in das bestehende Repository hochladen.
+2. GitHub Actions abwarten.
+3. Das Artefakt `Wetter-WE-1.5-APK` herunterladen.
+4. Erst nach Freigabe der Vorschau über die vorhandene Installation installieren.
+
+Der enthaltene Testschlüssel ist derselbe Schlüssel, dessen Zertifikat in den bereitgestellten APKs 1.2 und 1.3 gefunden wurde. Damit bleibt die Updatefähigkeit erhalten.

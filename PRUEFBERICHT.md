@@ -1,25 +1,16 @@
-# Prüfbericht Wetter-WE 1.3
+# Prüfbericht Wetter-WE 1.5
 
-## Umgesetzte Überarbeitung
+Die Version übernimmt die einfache, funktionierende RemoteViews-Struktur der stabilen Linie und ergänzt die Detailwerte ohne die 180-View-Struktur der fehlerhaften Version 1.3.
 
-1. Kopfbereich auf 25 % der Widget-Höhe begrenzt.
-2. Stundenverlauf auf 25 % vergrößert und mit fünf lesbaren Karten ausgestattet.
-3. 5-Tage-Vorschau auf 50 % vergrößert.
-4. Jede Tageskarte enthält Tagesname, Vektorsymbol, Höchst-/Tiefsttemperatur sowie 06/12/18/24 Uhr mit Symbol und Temperatur.
-5. Open-Meteo liefert weiterhin aktuelle, stündliche und tägliche Daten; für die Tagesverläufe werden nun alle 144 Stunden der sechs angeforderten Tage zwischengespeichert.
-6. Bestehende Ortssuche, Koordinatenablage, Offline-Fallback, 30-Minuten-Widget-Takt und Öffnen der App per Widget-Tipp bleiben erhalten.
-7. Wettercodes steuern sieben skalierbare Vektorgrafiken und sechs dezente statische Hintergründe.
-8. Die veralteten Parallelressourcen wurden entfernt; Manifest und App verwenden genau einen Provider.
-9. Version auf 1.3 / versionCode 13 aktualisiert.
+| Merkmal | Version 1.2 (APK) | Version 1.3 (APK) | Version 1.5 (Quelle) |
+|---|---:|---:|---:|
+| Views im Widget | 67 | 180 | 64 |
+| LinearLayout | 22 | 49 | 19 |
+| TextView | 32 | 68 | 32 |
+| ImageView | 11 | 31 | 11 |
+| TextClock | 2 | 1 | 2 |
+| nicht sichere Klassen | 0 | 31 | 0 |
+| Verschachtelung | 4 | 6 | 5 |
+| Detailpunkte je Tag | 0 | 4 | 4 |
 
-## Risikobegrenzung
-
-- Keine neue Bibliothek und kein neuer Wetterdienst.
-- Keine Animation und kein zusätzlicher Hintergrunddienst.
-- Die Tagespunkte werden aus der bereits vorhandenen Open-Meteo-Stundenabfrage abgeleitet.
-- Persistente Werte werden kompakt in den bestehenden SharedPreferences gespeichert.
-- Bei einem Netzwerkfehler bleibt der letzte erfolgreiche Stand sichtbar.
-
-## Prüfergebnis
-
-Projektstruktur, Ressourcen, Java-Syntax, Datenablage und Tagespunktlogik wurden erfolgreich geprüft. Der echte Android-Build bleibt dem enthaltenen GitHub-Actions-Workflow vorbehalten, weil lokal keine Android-Buildwerkzeuge verfügbar waren.
+Der entscheidende Unterschied: In 1.5 enthält jede Tageskarte nur ein gemeinsames dreizeiliges Detailfeld für Uhrzeiten, Wettersymbole und Temperaturen. Dadurch entstehen nicht 60 zusätzliche Einzel-Views.

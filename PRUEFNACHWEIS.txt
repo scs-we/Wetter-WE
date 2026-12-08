@@ -1,25 +1,13 @@
-Wetter-WE 1.3 – Prüfnachweis
-Stand: 08.12.2026
+Wetter-WE 1.5 – Prüfnachweis
 
-Erfolgreich geprüft:
-- 55 Projektdateien einschließlich Vorschau und Nachweisen vorhanden
-- 33 Android-XML-Dateien sind wohlgeformt
-- 6 Java-Produktionsklassen mit Java 17 und -Xlint:all -Werror kompiliert
-- 66 Android-Ressourcen und 89 IDs aufgelöst
-- Paketname com.softstar.wetterwe und Version 1.3 / versionCode 13 gesetzt
-- Internetberechtigung, MainActivity und genau ein AppWidgetProvider im Manifest vorhanden
-- Open-Meteo-Geocoding- und Forecast-Endpunkte erhalten
-- sechs Forecast-Tage bzw. 144 Stunden als Datenbasis für fünf Tageskarten vorgesehen
-- Layoutstruktur 25/25/50, fünf Stundenkarten und 20 Tagespunkte geprüft
-- Widget-Logik 7/7 und Wettercache-Rundlauf 5/5 erfolgreich
-- GitHub-Actions-YAML syntaktisch geparst
-- stabile JKS-Datei enthält den Alias wetter-we-test
-- Zertifikat SHA-256: b1b23d1245913bf10153965ed324924ec0b3d9210c0a514fac481fbc43db354d
-
-Noch durch GitHub Actions auszuführen:
-- vollständiger Android-SDK-Build der APK
-- apksigner-Prüfung der erzeugten APK
-- aapt2-Prüfung von Paketname, Label und Start-Activity
-
-Diese Schritte sind in .github/workflows/android.yml automatisiert. Lokal waren Android SDK,
-AAPT2 und Gradle nicht installiert; offizielle Binärdownloads wurden mit HTTP 403 blockiert.
+Projektprüfung: erfolgreich
+Java-17-Syntaxprüfung: erfolgreich
+Widget-Logiktests: erfolgreich
+WeatherStore-Roundtrip 144/5: erfolgreich
+RemoteViews-Views: 64
+RemoteViews-Tiefe: 5
+RemoteViews-Klassen: LinearLayout, TextView, ImageView, TextClock
+Vorschau: 1600 x 900 PNG
+Paket: com.softstar.wetterwe
+Version: 1.5 (versionCode 15)
+Signaturzertifikat SHA-256: B1:B2:3D:12:45:91:3B:F1:01:53:96:5E:D3:24:92:4E:C0:B3:D9:21:0C:0A:51:4F:AC:48:1F:BC:43:DB:35:4D

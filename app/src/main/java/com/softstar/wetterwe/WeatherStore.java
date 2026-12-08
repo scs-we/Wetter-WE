@@ -5,25 +5,26 @@ import android.content.SharedPreferences;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 final class WeatherStore {
     private static final String PREFS = "weather";
-    private static final String SEPARATOR = "\u001e";
+    private static final String SEPARATOR = "\u001f";
 
     private WeatherStore() {}
 
     static void save(Context context, WeatherData data) {
-        SharedPreferences.Editor editor = preferences(context).edit();
-        editor.putString("city", data.city)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString("city", data.city)
                 .putLong("latitude", Double.doubleToRawLongBits(data.latitude))
                 .putLong("longitude", Double.doubleToRawLongBits(data.longitude))
-                .putString("current_time", safe(data.currentTime))
                 .putString("temperature", WeatherText.temperature(data.temperature))
-                .putString("apparent_temperature", decimal(data.apparentTemperature))
-                .putString("wind_speed", decimal(data.windSpeed))
-                .putInt("weather_code", data.weatherCode)
                 .putString("description", WeatherText.description(data.weatherCode))
                 .putString("icon", WeatherText.icon(data.weatherCode))
+                .putInt("weather_code", data.weatherCode)
+                .putString("current_time", data.currentTime == null ? "" : data.currentTime)
+                .putString("current_details", String.format(Locale.GERMANY,
+                        "Gefühlt %.0f °C · Wind %.0f km/h", data.apparentTemperature, data.windSpeed))
                 .putString("updated", WeatherText.updatedNow())
                 .putString("hourly_times", joinStrings(data.hourlyTimes))
                 .putString("hourly_temperatures", joinDoubles(data.hourlyTemperatures))
@@ -31,8 +32,8 @@ final class WeatherStore {
                 .putString("daily_dates", joinStrings(data.dailyDates))
                 .putString("daily_max", joinDoubles(data.dailyMax))
                 .putString("daily_min", joinDoubles(data.dailyMin))
-                .putString("daily_codes", joinIntegers(data.dailyCodes));
-        editor.apply();
+                .putString("daily_codes", joinIntegers(data.dailyCodes))
+                .apply();
     }
 
     static SharedPreferences preferences(Context context) {
@@ -44,18 +45,20 @@ final class WeatherStore {
     }
 
     static double latitude(SharedPreferences prefs) {
-        return Double.longBitsToDouble(prefs.getLong("latitude", Double.doubleToRawLongBits(48.137154)));
+        return Double.longBitsToDouble(prefs.getLong("latitude",
+                Double.doubleToRawLongBits(48.137154)));
     }
 
     static double longitude(SharedPreferences prefs) {
-        return Double.longBitsToDouble(prefs.getLong("longitude", Double.doubleToRawLongBits(11.576124)));
+        return Double.longBitsToDouble(prefs.getLong("longitude",
+                Double.doubleToRawLongBits(11.576124)));
     }
 
     static List<String> strings(SharedPreferences prefs, String key) {
+        String packed = prefs.getString(key, "");
         List<String> values = new ArrayList<>();
-        String encoded = prefs.getString(key, "");
-        if (encoded == null || encoded.isEmpty()) return values;
-        String[] parts = encoded.split(SEPARATOR, -1);
+        if (packed == null || packed.isEmpty()) return values;
+        String[] parts = packed.split(SEPARATOR, -1);
         for (String part : parts) values.add(part);
         return values;
     }
@@ -66,7 +69,7 @@ final class WeatherStore {
             try {
                 values.add(Double.parseDouble(part));
             } catch (NumberFormatException ignored) {
-                values.add(Double.NaN);
+                values.add(0.0);
             }
         }
         return values;
@@ -84,38 +87,26 @@ final class WeatherStore {
         return values;
     }
 
-    private static String safe(String value) {
-        return value == null ? "" : value;
-    }
-
-    private static String decimal(double value) {
-        return Double.toString(value);
-    }
-
     private static String joinStrings(List<String> values) {
         StringBuilder result = new StringBuilder();
-        for (String value : values) {
-            if (result.length() > 0) result.append(SEPARATOR);
-            result.append(safe(value).replace(SEPARATOR, ""));
-        }
+        for (String value : values) append(result, value == null ? "" : value);
         return result.toString();
     }
 
     private static String joinDoubles(List<Double> values) {
         StringBuilder result = new StringBuilder();
-        for (double value : values) {
-            if (result.length() > 0) result.append(SEPARATOR);
-            result.append(value);
-        }
+        for (Double value : values) append(result, Double.toString(value));
         return result.toString();
     }
 
     private static String joinIntegers(List<Integer> values) {
         StringBuilder result = new StringBuilder();
-        for (int value : values) {
-            if (result.length() > 0) result.append(SEPARATOR);
-            result.append(value);
-        }
+        for (Integer value : values) append(result, Integer.toString(value));
         return result.toString();
+    }
+
+    private static void append(StringBuilder result, String value) {
+        if (result.length() > 0) result.append(SEPARATOR);
+        result.append(value);
     }
 }
