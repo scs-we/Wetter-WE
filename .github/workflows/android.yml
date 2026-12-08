@@ -1,0 +1,55 @@
+name: Wetter-WE Test-APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Projekt auschecken
+        uses: actions/checkout@v5
+
+      - name: Java 17 einrichten
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle-Cache einrichten
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Android SDK einrichten
+        uses: android-actions/setup-android@v4
+
+      - name: Android 15 SDK installieren
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Projektstruktur prüfen
+        run: python3 tools/validate_project.py
+
+      - name: Debug-APK bauen
+        run: gradle --no-daemon :app:clean :app:assembleDebug --stacktrace
+
+      - name: APK benennen und prüfen
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk Wetter-WE-Test.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Wetter-WE-Test.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging Wetter-WE-Test.apk | grep -E "package:|application-label:|launchable-activity:"
+
+      - name: APK als Download bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wetter-WE-Test-APK
+          path: Wetter-WE-Test.apk
+          if-no-files-found: error
+          retention-days: 30
