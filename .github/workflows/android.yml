@@ -42,11 +42,15 @@ jobs:
 
       - name: APK benennen und prüfen
         run: |
+          set -euo pipefail
           cp app/build/outputs/apk/debug/app-debug.apk Wetter-WE-1.9.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Wetter-WE-1.9.apk | tee apk-signature.txt
-          grep -F "Signer #1 certificate SHA-256 digest: b1b23d1245913bf10153965ed324924ec0b3d9210c0a514fac481fbc43db354d" apk-signature.txt
-          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging Wetter-WE-1.9.apk | tee apk-badging.txt
-          grep -F "package: name='com.softstar.wetterwe' versionCode='19' versionName='1.9'" apk-badging.txt
+          unzip -t Wetter-WE-1.9.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Wetter-WE-1.9.apk | tee apksigner-report.txt
+          grep -qi "B1B23D1245913BF10153965ED324924EC0B3D9210C0A514FAC481FBC43DB354D" apksigner-report.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging Wetter-WE-1.9.apk | tee badging-report.txt
+          grep -q "package: name='com.softstar.wetterwe' versionCode='19' versionName='1.9'" badging-report.txt
+          grep -q "application-label:'Wetter-WE'" badging-report.txt
+          grep -q "launchable-activity: name='com.softstar.wetterwe.MainActivity'" badging-report.txt
 
       - name: APK bereitstellen
         uses: actions/upload-artifact@v4
