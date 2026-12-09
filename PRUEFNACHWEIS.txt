@@ -1,15 +1,16 @@
 Wetter-WE 1.9 – Prüfnachweis
 
-Projektprüfung: erfolgreich
-XML-/Ressourcenprüfung: erfolgreich
-Java-Symboltest: erfolgreich
-Referenzvergleich Original 1.5 / 1.8: erfolgreich
-DEX 1.5 / 1.8: bytegleich
-PNG-Wettergrafiken 1.5 / 1.8: bytegleich
-1.8-Typografie in Quelle 1.9: exakt übernommen
-Symboländerung: ausschließlich WetterWidgetProvider.detailLine
 Paket: com.softstar.wetterwe
 Version: 1.9 (versionCode 19)
-Signaturzertifikat im Projekt: B1:B2:3D:12:45:91:3B:F1:01:53:96:5E:D3:24:92:4E:C0:B3:D9:21:0C:0A:51:4F:AC:48:1F:BC:43:DB:35:4D
-Vollständiger Android-Build lokal: nicht möglich (SDK/Gradle fehlen)
-APK-Freigabe: erst nach erfolgreichem GitHub-Workflow
+Widget: 79 Views, maximale Tiefe 6
+Detailpunkte: 06 / 12 / 18 / 00 Uhr
+Detailgrafiken: dieselben acht PNG-Ressourcen wie in der APK 1.8
+PNG-Integrität: 8 von 8 bytegleich
+Provider-Kompilierung: Java 17 erfolgreich
+Zuordnungstest: 16 Wettercodes erfolgreich
+Regen/Schnee-Sichttest bei 64 px: erfolgreich
+Projektprüfung: erfolgreich
+Vorschau: WIDGET-VORSCHAU-1.9.png
+Zertifikat SHA-256: B1:B2:3D:12:45:91:3B:F1:01:53:96:5E:D3:24:92:4E:C0:B3:D9:21:0C:0A:51:4F:AC:48:1F:BC:43:DB:35:4D
+Vollständiger Android-Build: durch GitHub Actions auszuführen
+Gerätetest: noch offen

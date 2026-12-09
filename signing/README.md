@@ -2,8 +2,8 @@
 
 `wetter-we-test.jks` signiert Debug- und Release-Builds dieses Testprojekts mit demselben Schlüssel. Dadurch können spätere Wetter-WE-Builds, die **denselben Paketnamen und diese Datei** verwenden, als Update installiert werden.
 
-- Alias: `wetter-we-test`
-- Keystore-/Schlüsselkennwort: `wetterwe-test-only`
+- Alias: `wetter-we`
+- Kennwort: `WetterWE-2026!`
 - Erwarteter SHA-256-Fingerabdruck: siehe `CERTIFICATE_SHA256.txt`
 
 ## Wichtig

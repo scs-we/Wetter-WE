@@ -1,12 +1,13 @@
-# Wetter-WE 1.9 in das bestehende GitHub-Repository übernehmen
+# Wetter-WE 1.9 in das private GitHub-Repository übernehmen
 
-1. ZIP entpacken.
-2. Den **Inhalt** des Ordners `Wetter-WE-1.9-source` in das bestehende Repository hochladen.
-3. Sicherstellen, dass auch `.github/workflows/android.yml` übernommen wird.
-4. Prüfen, dass die alten Dateien `app/src/main/res/layout/widget_weather.xml` und `app/src/main/res/xml/weather_widget_info.xml` nicht vorhanden sind.
-5. Commit-Nachricht `Wetter-WE 1.9 – einheitliche Symbole im Tagesverlauf` verwenden.
-6. Unter **Actions** den Lauf `Wetter-WE 1.9 APK` abwarten.
-7. Nur wenn der Lauf vollständig grün ist, das Artefakt `Wetter-WE-1.9-APK` herunterladen.
-8. Die erzeugte `Wetter-WE-1.9.apk` direkt über die funktionierende Originalversion 1.8 installieren; vorher nicht deinstallieren.
+1. Die ZIP-Datei entpacken.
+2. Den **Inhalt** des Ordners `Wetter-WE-1.9-source` in das bestehende private Repository hochladen bzw. die vorhandenen Dateien ersetzen.
+3. Prüfen, dass auch `.github/workflows/android.yml` und der private Ordner `signing` enthalten sind.
+4. Commit-Nachricht `Wetter-WE 1.9 – einheitliche Tagesverlaufssymbole` verwenden.
+5. Unter **Actions** den Lauf `Wetter-WE 1.9 APK` vollständig abwarten.
+6. Nur bei grünem Lauf das Artefakt `Wetter-WE-1.9-APK` herunterladen.
+7. Die darin enthaltene `Wetter-WE-1.9.apk` direkt über die funktionierende Version 1.8 installieren; vorher nicht deinstallieren.
 
-Der Workflow bricht ab, wenn Zertifikat, Paketname, Versionscode oder Versionsname nicht den geprüften Sollwerten entsprechen. Nach der Installation zuerst App-Start, gespeicherten Ort, Wetterwerte und die unteren Tagesverlauf-Symbole kontrollieren.
+Nach der Installation zuerst App-Start, gespeicherten Ort, aktuelle Werte und Widget-Aktualisierung prüfen. Danach Regen, Schnee und Gewitter im unteren Tagesverlauf vergleichen.
+
+Der enthaltene Keystore ist privat und darf nicht in ein öffentliches Repository gelangen.

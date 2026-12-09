@@ -70,11 +70,11 @@ for i, (tm, ico, temp) in enumerate(hours):
 # Five large day cards (53%), each with four checkpoints in one compact block.
 d.text((28, 444), "5-TAGE-VORSCHAU · TAGESVERLAUF 06 / 12 / 18 / 00 UHR", font=font(17, True), fill=(217, 242, 255, 255))
 days = [
-    ("Heute", "snow", "1°", "−4°", [("06", "☁", "−3°"), ("12", "🌨", "0°"), ("18", "🌨", "−1°"), ("00", "☁", "−2°")]),
-    ("Morgen", "partly_cloudy", "3°", "−2°", [("06", "☁", "−2°"), ("12", "☀", "2°"), ("18", "☁", "0°"), ("00", "☁", "−1°")]),
-    ("Donnerstag", "rain", "5°", "1°", [("06", "☁", "1°"), ("12", "🌧", "4°"), ("18", "🌧", "3°"), ("00", "☁", "2°")]),
-    ("Freitag", "cloudy", "4°", "0°", [("06", "☁", "0°"), ("12", "☁", "3°"), ("18", "☁", "2°"), ("00", "☁", "1°")]),
-    ("Samstag", "clear", "6°", "−1°", [("06", "☁", "−1°"), ("12", "☀", "5°"), ("18", "☀", "2°"), ("00", "☁", "0°")]),
+    ("Heute", "snow", "1°", "−4°", [("06", "cloudy", "−3°"), ("12", "snow", "0°"), ("18", "snow", "−1°"), ("00", "cloudy", "−2°")]),
+    ("Morgen", "partly_cloudy", "3°", "−2°", [("06", "cloudy", "−2°"), ("12", "clear", "2°"), ("18", "partly_cloudy", "0°"), ("00", "cloudy", "−1°")]),
+    ("Donnerstag", "rain", "5°", "1°", [("06", "cloudy", "1°"), ("12", "rain", "4°"), ("18", "showers", "3°"), ("00", "cloudy", "2°")]),
+    ("Freitag", "thunder", "4°", "0°", [("06", "rain", "0°"), ("12", "thunder", "3°"), ("18", "rain", "2°"), ("00", "cloudy", "1°")]),
+    ("Samstag", "clear", "6°", "−1°", [("06", "cloudy", "−1°"), ("12", "clear", "5°"), ("18", "partly_cloudy", "2°"), ("00", "cloudy", "0°")]),
 ]
 y0, y1 = 474, 878
 for i, (name, ico, hi, lo, points) in enumerate(days):
@@ -87,7 +87,7 @@ for i, (name, ico, hi, lo, points) in enumerate(days):
     xs = [x0 + 40, x0 + 102, x0 + 166, x0 + 232]
     for xx, (hour, symbol, temp) in zip(xs, points):
         d.text((xx, y0+222), hour, font=font(17, True), fill=(200, 232, 250), anchor="ma")
-        d.text((xx, y0+263), symbol, font=font(30), fill="white", anchor="ma")
+        place_icon(img, symbol, (xx-31, y0+240, xx+31, y0+302))
         d.text((xx, y0+319), temp, font=font(19, True), fill="white", anchor="ma")
 
 img.convert("RGB").save(OUT, quality=95)

@@ -3,28 +3,32 @@
 ## Erfolgreich geprüft
 
 - XML-Syntax, Ressourcenverweise, Manifest-Komponenten und Java-Ressourcenverweise
-- RemoteViews-Whitelist: ausschließlich `LinearLayout`, `TextView`, `ImageView`, `TextClock`
-- Widget-Komplexität unverändert: 64 Views, maximale Verschachtelung 5
-- exakte 1.8-Schriftwerte je konkreter View-ID
-- fünf Detailfelder mit 30 sp, vier Maximalzeilen und 6 dp zusätzlichem Zeilenabstand
-- `detailIcon` ist genau einmal und nur in `detailLine` eingebunden
-- Sonne, heiter, Wolken, Nebel, Regen, Schnee und Gewitter sind vollständig abgedeckt
-- globale Methode `WeatherText.icon` blieb unverändert
-- Version 1.9 / versionCode 19 / Paket `com.softstar.wetterwe`
-- Keystore-Alias, Kennwortkonfiguration und Zertifikat-Fingerabdruck
-- Workflow enthält regulären Gradle-Build sowie harte Signatur-, Paket- und Versionsprüfung
+- genau ein Widget-Layout, eine Widget-Konfiguration und ein Widget-Provider
+- RemoteViews-Whitelist: nur LinearLayout, TextView, ImageView und TextClock
+- Widget-Komplexität: 79 Views, maximale Verschachtelung 6
+- Versionsdaten 1.9 / versionCode 19
+- Paketname `com.softstar.wetterwe`
+- Java-17-Kompilierung der geänderten Provider-Logik gegen Schnittstellenstubs
+- korrekte PNG-Zuordnung für 16 Wettercodes aus allen Wetterfamilien
+- Tagespunkte 06, 12, 18 und 00 Uhr; 00 Uhr stammt korrekt aus dem Folgetag
+- alle acht PNG-Dateien bytegleich mit Quellbasis und gelieferter APK 1.8
+- skaliertes 64-Pixel-Symbol: Regen enthält deutlich blaue Tropfen; Schnee enthält deutlich weiße Flocken
+- skaliertes 64-Pixel-Symbol: Gewitter enthält gelben Blitz; Sonne bleibt leuchtend gelb
+- Regen und Schnee unterscheiden sich bei 64 Pixeln in 1.469 deutlich abweichenden Pixeln
+- Zertifikat SHA-256: `B1:B2:3D:12:45:91:3B:F1:01:53:96:5E:D3:24:92:4E:C0:B3:D9:21:0C:0A:51:4F:AC:48:1F:BC:43:DB:35:4D`
+- Vorschau 1600 × 900 erfolgreich gerendert
 
-## Im Build-Workflow zu prüfen
+## Im GitHub-Workflow zu prüfen
 
-- vollständige Kompilierung gegen Android SDK 35
-- APK-Signatur mit `apksigner verify --verbose --print-certs`
-- Zertifikat SHA-256 entspricht der Original-APK 1.8
-- `aapt2 dump badging` meldet Paket `com.softstar.wetterwe`, versionCode 19, versionName 1.9
+- vollständiger Android-Gradle-Build gegen SDK 35
+- APK-ZIP-Integrität
+- APK-v2-Signatur und Zertifikatsfingerabdruck
+- Paketname, versionCode 19, versionName 1.9, App-Label und Startaktivität
 
-## Auf dem Cozyla zu prüfen
+## Noch geräteabhängig
 
-- direkte Installation über die funktionierende Originalversion 1.8 ohne Deinstallation
-- App startet und behält Ort/Einstellungen
-- Widget zeigt aktuelle Wetterwerte und aktualisiert weiter
-- nur der untere Tagesverlauf zeigt die neue Wolken-Symbolfamilie
-- keine Zeilenumbrüche oder Verschiebungen in den fünf Tageskarten
+- direkte Installation über die funktionierende Version 1.8
+- Start der App und Anzeige gespeicherter Ortsdaten
+- Widget-Anzeige im Cozyla-Launcher
+- automatische Aktualisierung nach mindestens 30 Minuten
+- Verhalten nach Neustart und längerer Offline-Phase

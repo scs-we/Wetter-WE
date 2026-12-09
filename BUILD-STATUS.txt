@@ -1,22 +1,19 @@
-Wetter-WE 1.9 – Build-Status
+Wetter-WE 1.9 – Build-Status vom 09.12.2026
 
-Erfolgreich in dieser Arbeitsumgebung:
-- Original-APKs 1.5 und 1.8 byteweise verglichen
-- beide DEX-Dateien und alle Wettergrafiken 1.5/1.8 als bytegleich bestätigt
-- exakte 1.8-Layoutänderungen aus dem kompilierten XML rekonstruiert
-- Paketname und Versionsdaten der Original-APK 1.8 aus dem Manifest bestätigt
-- Java-Änderung auf den unteren Tagesverlauf begrenzt
-- XML-, Ressourcen-, Manifest- und Projektstrukturprüfung erfolgreich
-- Symbolzuordnung durch Java-Kompilierung und Laufzeittest geprüft
-- Signaturschlüssel im Projekt geprüft; Zertifikat entspricht Original-APK 1.8
-- GitHub-Workflow auf Version 1.9 und harte Paket-/Zertifikatsprüfung aktualisiert
+Erfolgreich in der Arbeitsumgebung:
+- strikte Projekt-, XML-, Manifest- und Ressourcenprüfung
+- Widget-Prüfung: 79 Views, Tiefe 6, ausschließlich RemoteViews-sichere Klassen
+- Abgleich aller relevanten Schriftgrößen mit den Werten der funktionierenden Version 1.8
+- Java-17-Kompilierung des geänderten Widget-Providers gegen Android-API-Schnittstellenstubs
+- Logiktest mit 16 repräsentativen WMO-Wettercodes
+- Tagesverlaufstest 06/12/18/00 Uhr einschließlich Mitternacht des Folgetags
+- Bytevergleich aller acht PNG-Wettergrafiken mit Quellbasis und APK 1.8
+- 64-Pixel-Sichtprüfung für Sonne, Regen, Schnee und Gewitter
+- Signaturschlüssel-Fingerabdruck gegen die v2-Signatur der APK 1.8 abgeglichen
+- Vorschau 1600 x 900 gerendert und visuell geprüft
 
-Nicht in dieser Arbeitsumgebung ausgeführt:
-- vollständiger Android-Gradle-Build (Android SDK und Gradle sind lokal nicht installiert)
-- apksigner-/aapt2-Prüfung einer neu erzeugten APK
-- Installation und Sichttest auf dem Cozyla-Gerät
+Nicht lokal ausführbar:
+- vollständiger Android-Gradle-Build, weil Gradle und Android SDK in der Laufzeitumgebung nicht installiert sind und externe Tool-Downloads mit HTTP 403 blockiert werden
+- Installation und Langzeittest auf dem Cozyla-Gerät
 
-Freigabestatus:
-- Quellprojekt: KONSISTENT UND VORGEPRÜFT
-- installierbare APK: NICHT LOKAL ERZEUGT, DAHER NICHT ALS GEPRÜFT AUSGELIEFERT
-- nächster verbindlicher Schritt: GitHub-Workflow ausführen und nur dessen geprüftes Artefakt installieren
+Der enthaltene GitHub-Actions-Workflow führt den vollständigen regulären Build und die APK-Prüfungen aus. Eine APK darf erst verwendet werden, wenn dieser Workflow vollständig grün abgeschlossen ist.
