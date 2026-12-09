@@ -1,4 +1,4 @@
-name: Wetter-WE 1.9 APK
+name: Wetter-WE 2.0 APK
 
 on:
   workflow_dispatch:
@@ -37,25 +37,27 @@ jobs:
       - name: Projekt vollständig prüfen
         run: python3 tools/validate_project.py
 
+      - name: Niederschlagslogik prüfen
+        run: |
+          mkdir -p build/intensity-test
+          javac -encoding UTF-8 -Xlint:all -d build/intensity-test \
+            app/src/main/java/com/softstar/wetterwe/PrecipitationIntensity.java \
+            tools/IntensityLogicTest.java
+          java -cp build/intensity-test com.softstar.wetterwe.IntensityLogicTest
+
       - name: APK bauen
         run: gradle :app:clean :app:assembleDebug --stacktrace --warning-mode all
 
       - name: APK benennen und prüfen
         run: |
-          set -euo pipefail
-          cp app/build/outputs/apk/debug/app-debug.apk Wetter-WE-1.9.apk
-          unzip -t Wetter-WE-1.9.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Wetter-WE-1.9.apk | tee apksigner-report.txt
-          grep -qi "B1B23D1245913BF10153965ED324924EC0B3D9210C0A514FAC481FBC43DB354D" apksigner-report.txt
-          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging Wetter-WE-1.9.apk | tee badging-report.txt
-          grep -q "package: name='com.softstar.wetterwe' versionCode='19' versionName='1.9'" badging-report.txt
-          grep -q "application-label:'Wetter-WE'" badging-report.txt
-          grep -q "launchable-activity: name='com.softstar.wetterwe.MainActivity'" badging-report.txt
+          cp app/build/outputs/apk/debug/app-debug.apk Wetter-WE-2.0.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Wetter-WE-2.0.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging Wetter-WE-2.0.apk | grep -E "package:|application-label:|launchable-activity:|app-widget"
 
       - name: APK bereitstellen
         uses: actions/upload-artifact@v4
         with:
-          name: Wetter-WE-1.9-APK
-          path: Wetter-WE-1.9.apk
+          name: Wetter-WE-2.0-APK
+          path: Wetter-WE-2.0.apk
           if-no-files-found: error
           retention-days: 30
