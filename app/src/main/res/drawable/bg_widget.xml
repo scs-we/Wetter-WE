@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <!-- Same calm blue-grey family as 2.0, lifted by only three RGB steps. -->
-    <gradient android:angle="0" android:startColor="#082D5D" android:centerColor="#093061" android:endColor="#0A3465" />
+    <!-- Same calm, nearly uniform blue-grey hue; clearly but still gently lighter. -->
+    <gradient android:angle="0" android:startColor="#0A3670" android:centerColor="#0B3974" android:endColor="#0C3E78" />
     <corners android:radius="16dp" />
 </shape>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Wetter-WE</string>
-    <string name="screen_title">Wetter-WE 2.0</string>
+    <string name="screen_title">Wetter-WE 2.1</string>
     <string name="city_hint">Ort eingeben, z. B. München</string>
     <string name="search">Wetter laden</string>
     <string name="loading">Wetterdaten werden geladen …</string>

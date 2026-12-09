@@ -68,9 +68,18 @@ for needle in (
         errors.append(f"WeatherClient wiring missing: {needle}")
 
 provider = (JAVA / "WetterWidgetProvider.java").read_text()
-for needle in ("hourly_rain", "hourly_snowfall", "setImageViewBitmap", "maximumForDate"):
+for needle in ("hourly_rain", "hourly_snowfall", "setImageViewBitmap", "maximumForDate",
+               "detailRain[point] = valueAt(rain, index)",
+               "detailSnowfall[point] = valueAt(snowfall, index)"):
     if needle not in provider:
         errors.append(f"widget precipitation wiring missing: {needle}")
+
+detail_renderer = (JAVA / "DailyDetailRenderer.java").read_text()
+for needle in ("WeatherIconMapper.drawable(codes[point]",
+               "value(rain[point])", "value(snowfall[point])",
+               "HEIGHT = 176", "preferredSize, float minimumSize", "opaqueBounds"):
+    if needle not in detail_renderer:
+        errors.append(f"daily detail rendering missing: {needle}")
 
 mapper = (JAVA / "WeatherIconMapper.java").read_text()
 for resource in ("weather_rain_light", "weather_rain_moderate", "weather_rain_heavy",
@@ -79,12 +88,12 @@ for resource in ("weather_rain_light", "weather_rain_moderate", "weather_rain_he
         errors.append(f"mapper does not reference {resource}")
 
 background = (ROOT / "app/src/main/res/drawable/bg_widget.xml").read_text()
-if not all(color in background for color in ("#082D5D", "#093061", "#0A3465")):
-    errors.append("corrected minimally lighter background colors are missing")
+if not all(color in background for color in ("#0A3670", "#0B3974", "#0C3E78")):
+    errors.append("2.1 lighter, nearly uniform background colors are missing")
 
 if errors:
     for error in errors:
         print("ERROR:", error)
     raise SystemExit(1)
 print("6/6 precipitation PNGs verified with exact 1/2/3 rows.")
-print("Open-Meteo rain/snowfall data and all widget display paths are wired.")
+print("Open-Meteo rain/snowfall data and all widget display paths, including all four daily detail points, are wired.")

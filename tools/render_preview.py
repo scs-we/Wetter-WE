@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "WIDGET-VORSCHAU-2.0-KORRIGIERT.png"
+OUT = ROOT / "WIDGET-VORSCHAU-2.1.png"
 ASSETS = ROOT / "app/src/main/res/drawable-nodpi"
 W, H = 1600, 900
 
@@ -18,8 +18,12 @@ def rounded(draw, box, fill, outline=(255, 255, 255, 55), radius=22, width=2):
     draw.rounded_rectangle(box, radius=radius, fill=fill, outline=outline, width=width)
 
 
-def place_icon(canvas: Image.Image, name: str, box: tuple[int, int, int, int]):
+def place_icon(canvas: Image.Image, name: str, box: tuple[int, int, int, int], *, crop=False):
     icon = Image.open(ASSETS / f"weather_{name}.png").convert("RGBA")
+    if crop:
+        alpha_box = icon.getbbox()
+        if alpha_box:
+            icon = icon.crop(alpha_box)
     bw, bh = box[2] - box[0], box[3] - box[1]
     icon.thumbnail((bw, bh), Image.Resampling.LANCZOS)
     x = box[0] + (bw - icon.width) // 2
@@ -27,18 +31,18 @@ def place_icon(canvas: Image.Image, name: str, box: tuple[int, int, int, int]):
     canvas.alpha_composite(icon, (x, y))
 
 
-img = Image.new("RGBA", (W, H), (8, 45, 93, 255))
+img = Image.new("RGBA", (W, H), (10, 54, 112, 255))
 p = img.load()
 for x in range(W):
     t = x / (W - 1)
-    # The corrected 2.0 background stays almost uniform and is only three RGB
-    # steps brighter than the previously approved blue-grey background.
+    # The 2.1 background keeps the same nearly uniform blue-grey hue but is
+    # visibly lighter than the tested 2.0 background.
     if t < 0.5:
         f = t * 2
-        a, b = (8, 45, 93), (9, 48, 97)
+        a, b = (10, 54, 112), (11, 57, 116)
     else:
         f = (t - 0.5) * 2
-        a, b = (9, 48, 97), (10, 52, 101)
+        a, b = (11, 57, 116), (12, 62, 120)
     c = tuple(int(v0 + (v1 - v0) * f) for v0, v1 in zip(a, b))
     for y in range(H):
         p[x, y] = (*c, 255)
@@ -94,11 +98,11 @@ for i, (name, ico, hi, lo, points) in enumerate(days):
     d.text(((x0+x1)//2, y0+164), f"↑ {hi}   ↓ {lo}", font=font(21, True), fill=(217, 242, 255), anchor="ma")
     xs = [x0 + 40, x0 + 102, x0 + 166, x0 + 232]
     for xx, (hour, symbol, temp) in zip(xs, points):
-        d.text((xx, y0+222), hour, font=font(17, True), fill=(200, 232, 250), anchor="ma")
-        # Restored detail-symbol size: substantially larger than the previous
-        # 2.0 draft and equivalent to the approved 1.8 presentation.
-        place_icon(img, symbol, (xx-38, y0+234, xx+38, y0+310))
-        d.text((xx, y0+319), temp, font=font(19, True), fill="white", anchor="ma")
+        d.text((xx, y0+216), hour, font=font(22, True), fill=(200, 232, 250), anchor="ma")
+        # Transparent PNG padding is removed only here, so the four lower
+        # detail symbols become visibly larger without affecting other areas.
+        place_icon(img, symbol, (xx-31, y0+238, xx+31, y0+326), crop=True)
+        d.text((xx, y0+334), temp, font=font(24, True), fill="white", anchor="ma")
 
 img.convert("RGB").save(OUT, quality=95)
 print(OUT)

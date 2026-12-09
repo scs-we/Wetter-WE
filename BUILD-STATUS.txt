@@ -1,20 +1,21 @@
-Wetter-WE 2.0 – korrigierter Build-Status
+Wetter-WE 2.1 – Build-Status
 
-Erfolgreich in der Arbeitsumgebung:
-- strikte Projekt-/Ressourcenprüfung
-- XML- und Manifest-Parsing
-- Java-17-Kompilierung aller 9 App-Quellen gegen Android/API-Schnittstellenstubs
-- 13/13 Intensitäts- und Grenzwerttests
-- 6/6 Niederschlags-PNGs mit automatisch erkannten 1/2/3 Reihen
-- Open-Meteo-Datenpfade für current/hourly rain und snowfall geprüft
-- Verwendungsprüfung für aktuelles Wetter, Stunden-, Tages- und 06/12/18/00-Uhr-Verlauf
-- RemoteViews-Prüfung: 64 Views, Tiefe 5, nur erlaubte Klassen
-- Detailbitmap-Budget: rund 675 KiB für fünf Tageskarten
-- Signaturzertifikat entspricht der bereitgestellten APK 1.8
-- Vorschau 1600 x 900 gerendert und visuell kontrolliert
+ERFOLGREICH IN DER ARBEITSUMGEBUNG
+- Projekt-/Ressourcenprüfung: bestanden
+- XML/Manifest: bestanden
+- Java 17: 9/9 App-Quellen gegen Android/API-Schnittstellenstubs kompiliert
+- Niederschlagsgrenzen: 13/13 bestanden
+- Symbolzuordnung: 10/10 bestanden
+- Niederschlags-PNGs: 6/6, exakt 1/2/3 Reihen
+- Vier Detailpunkte pro Tageskarte: rain/snowfall punktgenau verdrahtet
+- Überlappungsprüfung: bestanden
+- RemoteViews: 64 Views, Tiefe 5, nur erlaubte Klassen
+- Signaturschlüssel: identisch mit bereitgestellter Wetter-WE-2.0-APK
+- Vorschau: 1600 x 900 gerendert und geprüft
+- Workflow: Pillow-Schritt ergänzt und YAML geparst
 
-Nicht in dieser Arbeitsumgebung ausgeführt:
-- vollständiger Android-Gradle-Build, da Android SDK und Gradle nicht installiert sind
-- Installation auf dem Cozyla-Gerät
+NICHT IN DIESER ARBEITSUMGEBUNG AUSGEFÜHRT
+- vollständiger Android-Gradle-Build/APK-Erzeugung (Gradle und Android SDK fehlen; Binärdownloads durch Sandbox blockiert)
+- Installation/Laufzeittest auf dem Cozyla-Gerät
 
-Der enthaltene GitHub-Workflow führt den vollständigen Build mit Java 17, Gradle 8.11.1, AGP 8.9.1 und Android SDK 35 aus und prüft die erzeugte APK mit apksigner und aapt2.
+Der GitHub-Workflow baut Wetter-WE-2.1.apk mit Java 17, Gradle 8.11.1, AGP 8.9.1 und Android SDK 35 und prüft anschließend Signatur und Paketdaten.

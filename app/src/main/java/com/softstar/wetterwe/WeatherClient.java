@@ -102,7 +102,7 @@ final class WeatherClient {
         connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
         connection.setReadTimeout(READ_TIMEOUT_MS);
         connection.setRequestProperty("Accept", "application/json");
-        connection.setRequestProperty("User-Agent", "Wetter-WE/2.0");
+        connection.setRequestProperty("User-Agent", "Wetter-WE/2.1");
         try {
             int status = connection.getResponseCode();
             InputStream stream = status >= 200 && status < 300

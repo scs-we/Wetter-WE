@@ -199,8 +199,8 @@ if manifest_root is not None:
 app_gradle = (APP / "build.gradle").read_text(encoding="utf-8") if (APP / "build.gradle").is_file() else ""
 checks = {
     "applicationId 'com.softstar.wetterwe'": "Paketname",
-    "versionCode 20": "versionCode",
-    "versionName '2.0'": "versionName",
+    "versionCode 21": "versionCode",
+    "versionName '2.1'": "versionName",
     "compileSdk 35": "compileSdk",
     "minSdk 26": "minSdk",
     "targetSdk 35": "targetSdk",
@@ -216,7 +216,8 @@ if workflow_path.is_file():
     workflow = workflow_path.read_text(encoding="utf-8")
     for needle in (
         "actions/checkout@v5", "actions/setup-java@v5", "android-actions/setup-android@v4",
-        "gradle-version: '8.11.1'", "platforms;android-35", "python3 tools/validate_project.py",
+        "gradle-version: '8.11.1'", "platforms;android-35", "python3 -m pip install --disable-pip-version-check Pillow",
+        "python3 tools/validate_project.py", "tools/WeatherIconMapperTest.java", "Wetter-WE-2.1.apk",
         "gradle :app:clean :app:assembleDebug", "apksigner", "aapt2", "actions/upload-artifact@v4",
     ):
         if needle not in workflow:
