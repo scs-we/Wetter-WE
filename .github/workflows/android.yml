@@ -34,6 +34,9 @@ jobs:
       - name: Android SDK 35 installieren
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Pillow installieren
+        run: python3 -m pip install Pillow
+
       - name: Projekt vollständig prüfen
         run: |
           python3 tools/validate_project.py
