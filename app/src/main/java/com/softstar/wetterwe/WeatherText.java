@@ -20,16 +20,6 @@ final class WeatherText {
         return "Unbekannt";
     }
 
-    static String icon(int code) {
-        if (code == 0) return "☀";
-        if (code <= 3) return "☁";
-        if (code == 45 || code == 48) return "≋";
-        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "☂";
-        if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return "❄";
-        if (code >= 95) return "ϟ";
-        return "•";
-    }
-
     static String temperature(double value) {
         return String.format(Locale.GERMANY, "%.0f °C", value);
     }

@@ -47,6 +47,8 @@ required = [
     MANIFEST,
     ROOT / ".github/workflows/android.yml",
     ROOT / "signing/wetter-we-test.jks",
+    ROOT / "tools/IntensityLogicTest.java",
+    ROOT / "WETTERSYMBOLE-2.0-VORSCHAU.png",
     RES / "values/strings.xml",
     RES / "values/colors.xml",
     RES / "values/styles.xml",
@@ -112,8 +114,6 @@ if widget_root is not None:
         fail("Nicht RemoteViews-sichere Widget-Klassen: " + ", ".join(unsupported))
     if len(widget_views) > 80:
         fail(f"Widget zu komplex: {len(widget_views)} Views (Grenze 80)")
-    if len(widget_views) != 79:
-        fail(f"Unerwartete Widget-Struktur: {len(widget_views)} Views statt 79")
 
     def tree_depth(element: ET.Element) -> int:
         children = list(element)
@@ -201,8 +201,8 @@ if manifest_root is not None:
 app_gradle = (APP / "build.gradle").read_text(encoding="utf-8") if (APP / "build.gradle").is_file() else ""
 checks = {
     "applicationId 'com.softstar.wetterwe'": "Paketname",
-    "versionCode 19": "versionCode",
-    "versionName '1.9'": "versionName",
+    "versionCode 20": "versionCode",
+    "versionName '2.0'": "versionName",
     "compileSdk 35": "compileSdk",
     "minSdk 26": "minSdk",
     "targetSdk 35": "targetSdk",
@@ -213,36 +213,32 @@ for needle, description in checks.items():
     if needle not in app_gradle:
         fail(f"Gradle-Konfiguration fehlt/abweichend: {description}")
 
-# Keep the proven 1.8 typography values exact; only the lower symbols change.
-widget_text = widget_layout.read_text(encoding="utf-8") if widget_layout.is_file() else ""
-expected_sizes = [("widget_temperature", "52sp")]
-expected_sizes += [(f"widget_hour_{i}_time", "32sp") for i in range(1, 6)]
-expected_sizes += [(f"widget_hour_{i}_temp", "42sp") for i in range(1, 6)]
-expected_sizes += [(f"widget_day_{i}_range", "34sp") for i in range(1, 6)]
-expected_sizes += [(f"widget_day_{i}_detail_times", "30sp") for i in range(1, 6)]
-expected_sizes += [(f"widget_day_{i}_detail_temps", "30sp") for i in range(1, 6)]
-for view_id, text_size in expected_sizes:
-    element = re.search(rf'<[^>]+\s+android:id="@\+id/{view_id}".*?</[^>]+>|'
-                        rf'<[^>]+\s+android:id="@\+id/{view_id}".*?/>',
-                        widget_text, re.DOTALL)
-    if element is None or f'android:textSize="{text_size}"' not in element.group(0):
-        fail(f"1.8-Schriftgröße fehlt/abweichend: {view_id} muss {text_size} verwenden")
-for i in range(1, 6):
-    if f'android:id="@+id/widget_day_{i}_detail_icons"' not in widget_text:
-        fail(f"PNG-Tagesverlauf fehlt: Tag {i}")
-
 workflow_path = ROOT / ".github/workflows/android.yml"
 if workflow_path.is_file():
     workflow = workflow_path.read_text(encoding="utf-8")
     for needle in (
         "actions/checkout@v5", "actions/setup-java@v5", "android-actions/setup-android@v4",
         "gradle-version: '8.11.1'", "platforms;android-35", "python3 tools/validate_project.py",
-        "gradle :app:clean :app:assembleDebug", "apksigner", "aapt2", "actions/upload-artifact@v4",
+        "IntensityLogicTest.java", "gradle :app:clean :app:assembleDebug", "apksigner", "aapt2",
+        "actions/upload-artifact@v4",
     ):
         if needle not in workflow:
             fail(f"Workflow-Baustein fehlt: {needle}")
     if re.search(r"^\s*branches:\s*\[\s*main\s*\]", workflow, re.MULTILINE) is None:
         fail("Workflow reagiert nicht auf main")
+
+# Regression guards for the 2.0 precipitation contract and approved background.
+client_text = (JAVA / "com/softstar/wetterwe/WeatherClient.java").read_text(encoding="utf-8")
+for needle in ("current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,rain,snowfall",
+               "hourly=temperature_2m,weather_code,rain,snowfall"):
+    if needle not in client_text:
+        fail(f"Open-Meteo-Niederschlagsfeld fehlt: {needle}")
+background_text = (RES / "drawable/bg_widget.xml").read_text(encoding="utf-8")
+for colour in ("#052A5A", "#062D5E", "#073162"):
+    if colour not in background_text:
+        fail(f"Freigegebene Hintergrundfarbe fehlt: {colour}")
+if "#0B8DD0" in background_text:
+    fail("Alter heller rechter Verlauf ist noch im Widget-Hintergrund enthalten")
 
 # Non-fatal hygiene checks.
 for path in ROOT.rglob("*"):

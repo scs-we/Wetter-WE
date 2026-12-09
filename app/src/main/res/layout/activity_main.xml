@@ -76,12 +76,10 @@
 
             <TextView
                 android:id="@+id/weather_icon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
                 android:contentDescription="@string/weather_icon_description"
-                android:text="☀"
-                android:textColor="@color/white"
-                android:textSize="64sp" />
+                android:gravity="center" />
 
             <TextView
                 android:id="@+id/temperature"

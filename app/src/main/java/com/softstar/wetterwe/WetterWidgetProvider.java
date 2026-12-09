@@ -10,7 +10,11 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.widget.RemoteViews;
 
 import java.time.LocalDate;
@@ -43,19 +47,10 @@ public final class WetterWidgetProvider extends AppWidgetProvider {
             R.id.widget_day_1_range, R.id.widget_day_2_range, R.id.widget_day_3_range,
             R.id.widget_day_4_range, R.id.widget_day_5_range
     };
-    private static final int[] DAY_DETAIL_ICON_IDS = {
-            R.id.widget_day_1_detail_icons, R.id.widget_day_2_detail_icons,
-            R.id.widget_day_3_detail_icons, R.id.widget_day_4_detail_icons,
-            R.id.widget_day_5_detail_icons
+    private static final int[] DAY_DETAIL_IDS = {
+            R.id.widget_day_1_detail, R.id.widget_day_2_detail, R.id.widget_day_3_detail,
+            R.id.widget_day_4_detail, R.id.widget_day_5_detail
     };
-    private static final int[] DAY_DETAIL_TEMP_IDS = {
-            R.id.widget_day_1_detail_temps, R.id.widget_day_2_detail_temps,
-            R.id.widget_day_3_detail_temps, R.id.widget_day_4_detail_temps,
-            R.id.widget_day_5_detail_temps
-    };
-
-    private static final int DETAIL_POINTS = 4;
-    private static final int DETAIL_ICON_SIZE = 64;
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
@@ -95,13 +90,17 @@ public final class WetterWidgetProvider extends AppWidgetProvider {
         views.setTextViewText(R.id.widget_updated,
                 context.getString(R.string.widget_updated, updated));
         views.setImageViewResource(R.id.widget_current_icon,
-                weatherDrawable(prefs.getInt("weather_code", 0)));
+                WeatherIconMapper.drawable(prefs.getInt("weather_code", 0),
+                        WeatherStore.number(prefs, "current_rain_rate"),
+                        WeatherStore.number(prefs, "current_snowfall_rate")));
     }
 
     private static void renderHours(RemoteViews views, SharedPreferences prefs) {
         List<String> times = WeatherStore.strings(prefs, "hourly_times");
         List<Double> temperatures = WeatherStore.doubles(prefs, "hourly_temperatures");
         List<Integer> codes = WeatherStore.integers(prefs, "hourly_codes");
+        List<Double> rainRates = WeatherStore.doubles(prefs, "hourly_rain_rates");
+        List<Double> snowfallRates = WeatherStore.doubles(prefs, "hourly_snowfall_rates");
         int available = Math.min(times.size(), Math.min(temperatures.size(), codes.size()));
         int first = firstCurrentHour(times, prefs.getString("current_time", ""), available);
 
@@ -109,7 +108,8 @@ public final class WetterWidgetProvider extends AppWidgetProvider {
             int index = first + slot;
             if (index < available) {
                 views.setTextViewText(HOUR_TIME_IDS[slot], clock(times.get(index)));
-                views.setImageViewResource(HOUR_ICON_IDS[slot], weatherDrawable(codes.get(index)));
+                views.setImageViewResource(HOUR_ICON_IDS[slot], WeatherIconMapper.drawable(
+                        codes.get(index), valueAt(rainRates, index), valueAt(snowfallRates, index)));
                 views.setTextViewText(HOUR_TEMP_IDS[slot], compactTemperature(temperatures.get(index)));
             } else {
                 views.setTextViewText(HOUR_TIME_IDS[slot], "--:--");
@@ -124,9 +124,13 @@ public final class WetterWidgetProvider extends AppWidgetProvider {
         List<Double> maxima = WeatherStore.doubles(prefs, "daily_max");
         List<Double> minima = WeatherStore.doubles(prefs, "daily_min");
         List<Integer> dayCodes = WeatherStore.integers(prefs, "daily_codes");
+        List<Double> dayRainRates = WeatherStore.doubles(prefs, "daily_rain_max_rates");
+        List<Double> daySnowfallRates = WeatherStore.doubles(prefs, "daily_snowfall_max_rates");
         List<String> hours = WeatherStore.strings(prefs, "hourly_times");
         List<Double> hourTemps = WeatherStore.doubles(prefs, "hourly_temperatures");
         List<Integer> hourCodes = WeatherStore.integers(prefs, "hourly_codes");
+        List<Double> hourRainRates = WeatherStore.doubles(prefs, "hourly_rain_rates");
+        List<Double> hourSnowfallRates = WeatherStore.doubles(prefs, "hourly_snowfall_rates");
         int dayCount = Math.min(dates.size(), Math.min(maxima.size(),
                 Math.min(minima.size(), dayCodes.size())));
 
@@ -134,63 +138,64 @@ public final class WetterWidgetProvider extends AppWidgetProvider {
             if (day < dayCount) {
                 String date = dates.get(day);
                 views.setTextViewText(DAY_NAME_IDS[day], dayName(date, day));
-                views.setImageViewResource(DAY_ICON_IDS[day], weatherDrawable(dayCodes.get(day)));
+                views.setImageViewResource(DAY_ICON_IDS[day], WeatherIconMapper.drawable(
+                        dayCodes.get(day), valueAt(dayRainRates, day), valueAt(daySnowfallRates, day)));
                 views.setTextViewText(DAY_RANGE_IDS[day], String.format(Locale.GERMANY,
                         "↑ %.0f°   ↓ %.0f°", maxima.get(day), minima.get(day)));
-                DetailForecast detail = detailForecast(date, hours, hourTemps, hourCodes);
-                views.setImageViewBitmap(DAY_DETAIL_ICON_IDS[day],
-                        detailIconStrip(context, detail.codes));
-                views.setContentDescription(DAY_DETAIL_ICON_IDS[day], detail.description);
-                views.setTextViewText(DAY_DETAIL_TEMP_IDS[day], detail.temperatures);
+                views.setImageViewBitmap(DAY_DETAIL_IDS[day], detailBitmap(context, date,
+                        hours, hourTemps, hourCodes, hourRainRates, hourSnowfallRates));
             } else {
                 views.setTextViewText(DAY_NAME_IDS[day], "–");
                 views.setImageViewResource(DAY_ICON_IDS[day], R.drawable.weather_cloudy);
                 views.setTextViewText(DAY_RANGE_IDS[day], "↑ --°   ↓ --°");
-                views.setImageViewBitmap(DAY_DETAIL_ICON_IDS[day],
-                        detailIconStrip(context, new int[] {-1, -1, -1, -1}));
-                views.setContentDescription(DAY_DETAIL_ICON_IDS[day], "Keine Wetterdaten");
-                views.setTextViewText(DAY_DETAIL_TEMP_IDS[day], defaultDetailTemperatures());
+                views.setImageViewBitmap(DAY_DETAIL_IDS[day], detailBitmap(context, "",
+                        hours, hourTemps, hourCodes, hourRainRates, hourSnowfallRates));
             }
         }
     }
 
-    private static DetailForecast detailForecast(String date, List<String> times,
-                                                 List<Double> temperatures, List<Integer> codes) {
+    private static Bitmap detailBitmap(Context context, String date, List<String> times,
+                                       List<Double> temperatures, List<Integer> codes,
+                                       List<Double> rainRates, List<Double> snowfallRates) {
+        final int width = 220;
+        final int height = 120;
+        Bitmap result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(result);
+        Paint timePaint = textPaint(18, Color.rgb(217, 242, 255), false);
+        Paint temperaturePaint = textPaint(22, Color.WHITE, true);
         int count = Math.min(times.size(), Math.min(temperatures.size(), codes.size()));
+        String[] labels = {"06", "12", "18", "00"};
         String[] search = {date + "T06:00", date + "T12:00", date + "T18:00",
                 nextDate(date) + "T00:00"};
-        int[] detailCodes = {-1, -1, -1, -1};
-        StringBuilder temps = new StringBuilder();
-        StringBuilder description = new StringBuilder();
         for (int point = 0; point < search.length; point++) {
-            if (point > 0) {
-                temps.append("  ·  ");
-                description.append(", ");
-            }
+            float centerX = (point + 0.5f) * width / 4.0f;
+            canvas.drawText(labels[point], centerX, 18, timePaint);
             int index = indexOf(times, search[point], count);
-            detailCodes[point] = index >= 0 ? codes.get(index) : -1;
-            temps.append(index >= 0 ? compactTemperature(temperatures.get(index)) : "--°");
-            description.append(index >= 0 ? WeatherText.description(codes.get(index)) : "keine Daten");
+            if (index >= 0) {
+                int drawableId = WeatherIconMapper.drawable(codes.get(index),
+                        valueAt(rainRates, index), valueAt(snowfallRates, index));
+                Bitmap symbol = BitmapFactory.decodeResource(context.getResources(), drawableId);
+                if (symbol != null) {
+                    Rect source = new Rect(0, 0, symbol.getWidth(), symbol.getHeight());
+                    RectF target = new RectF(centerX - 22, 24, centerX + 22, 68);
+                    canvas.drawBitmap(symbol, source, target, null);
+                }
+                canvas.drawText(compactTemperature(temperatures.get(index)), centerX, 111,
+                        temperaturePaint);
+            } else {
+                canvas.drawText("--°", centerX, 111, temperaturePaint);
+            }
         }
-        return new DetailForecast(detailCodes, temps.toString(), description.toString());
+        return result;
     }
 
-    private static Bitmap detailIconStrip(Context context, int[] codes) {
-        Bitmap strip = Bitmap.createBitmap(DETAIL_ICON_SIZE * DETAIL_POINTS,
-                DETAIL_ICON_SIZE, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(strip);
-        for (int point = 0; point < DETAIL_POINTS; point++) {
-            if (point >= codes.length || codes[point] < 0) continue;
-            Bitmap source = BitmapFactory.decodeResource(context.getResources(),
-                    weatherDrawable(codes[point]));
-            if (source == null) continue;
-            int left = point * DETAIL_ICON_SIZE;
-            Rect target = new Rect(left, 0, left + DETAIL_ICON_SIZE, DETAIL_ICON_SIZE);
-            canvas.drawBitmap(source, null, target, null);
-            source.recycle();
-        }
-        strip.setDensity(context.getResources().getDisplayMetrics().densityDpi);
-        return strip;
+    private static Paint textPaint(float size, int color, boolean bold) {
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        paint.setTextAlign(Paint.Align.CENTER);
+        paint.setTextSize(size);
+        paint.setColor(color);
+        paint.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+        return paint;
     }
 
     private static int indexOf(List<String> values, String wanted, int count) {
@@ -238,33 +243,8 @@ public final class WetterWidgetProvider extends AppWidgetProvider {
         return String.format(Locale.GERMANY, "%.0f°", value);
     }
 
-    private static String defaultDetailTemperatures() {
-        return "--°  ·  --°  ·  --°  ·  --°";
-    }
-
-    private static final class DetailForecast {
-        final int[] codes;
-        final String temperatures;
-        final String description;
-
-        DetailForecast(int[] codes, String temperatures, String description) {
-            this.codes = codes;
-            this.temperatures = temperatures;
-            this.description = description;
-        }
-    }
-
-    private static int weatherDrawable(int code) {
-        if (code == 0) return R.drawable.weather_clear;
-        if (code <= 2) return R.drawable.weather_partly_cloudy;
-        if (code == 3) return R.drawable.weather_cloudy;
-        if (code == 45 || code == 48) return R.drawable.weather_fog;
-        if (code >= 51 && code <= 67) return R.drawable.weather_rain;
-        if (code >= 71 && code <= 77) return R.drawable.weather_snow;
-        if (code >= 80 && code <= 82) return R.drawable.weather_showers;
-        if (code >= 85 && code <= 86) return R.drawable.weather_snow;
-        if (code >= 95) return R.drawable.weather_thunder;
-        return R.drawable.weather_cloudy;
+    private static double valueAt(List<Double> values, int index) {
+        return index >= 0 && index < values.size() ? values.get(index) : 0.0;
     }
 
     private static void refreshInBackground(Context context, AppWidgetManager manager, int[] ids,

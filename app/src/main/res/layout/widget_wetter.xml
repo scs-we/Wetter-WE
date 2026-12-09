@@ -396,51 +396,15 @@
                     android:textSize="34sp"
                     android:textStyle="bold" />
 
-                <LinearLayout
+                <ImageView
                     android:id="@+id/widget_day_1_detail"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_marginTop="6dp"
                     android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/widget_day_1_detail_times"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans"
-                        android:gravity="center"
-                        android:includeFontPadding="false"
-                        android:lineSpacingExtra="6dp"
-                        android:maxLines="1"
-                        android:text="06  ·  12  ·  18  ·  00"
-                        android:textColor="@color/white"
-                        android:textSize="30sp" />
-
-                    <ImageView
-                        android:id="@+id/widget_day_1_detail_icons"
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
-                        android:adjustViewBounds="true"
-                        android:contentDescription="@string/weather_icon_description"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/weather_cloudy" />
-
-                    <TextView
-                        android:id="@+id/widget_day_1_detail_temps"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans"
-                        android:gravity="center"
-                        android:includeFontPadding="false"
-                        android:lineSpacingExtra="6dp"
-                        android:maxLines="1"
-                        android:text="--°  ·  --°  ·  --°  ·  --°"
-                        android:textColor="@color/white"
-                        android:textSize="30sp" />
-                </LinearLayout>
+                    android:contentDescription="@string/day_detail_description"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/weather_cloudy" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="0dp"
@@ -482,51 +446,15 @@
                     android:textSize="34sp"
                     android:textStyle="bold" />
 
-                <LinearLayout
+                <ImageView
                     android:id="@+id/widget_day_2_detail"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_marginTop="6dp"
                     android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/widget_day_2_detail_times"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans"
-                        android:gravity="center"
-                        android:includeFontPadding="false"
-                        android:lineSpacingExtra="6dp"
-                        android:maxLines="1"
-                        android:text="06  ·  12  ·  18  ·  00"
-                        android:textColor="@color/white"
-                        android:textSize="30sp" />
-
-                    <ImageView
-                        android:id="@+id/widget_day_2_detail_icons"
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
-                        android:adjustViewBounds="true"
-                        android:contentDescription="@string/weather_icon_description"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/weather_cloudy" />
-
-                    <TextView
-                        android:id="@+id/widget_day_2_detail_temps"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans"
-                        android:gravity="center"
-                        android:includeFontPadding="false"
-                        android:lineSpacingExtra="6dp"
-                        android:maxLines="1"
-                        android:text="--°  ·  --°  ·  --°  ·  --°"
-                        android:textColor="@color/white"
-                        android:textSize="30sp" />
-                </LinearLayout>
+                    android:contentDescription="@string/day_detail_description"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/weather_cloudy" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="0dp"
@@ -568,51 +496,15 @@
                     android:textSize="34sp"
                     android:textStyle="bold" />
 
-                <LinearLayout
+                <ImageView
                     android:id="@+id/widget_day_3_detail"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_marginTop="6dp"
                     android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/widget_day_3_detail_times"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans"
-                        android:gravity="center"
-                        android:includeFontPadding="false"
-                        android:lineSpacingExtra="6dp"
-                        android:maxLines="1"
-                        android:text="06  ·  12  ·  18  ·  00"
-                        android:textColor="@color/white"
-                        android:textSize="30sp" />
-
-                    <ImageView
-                        android:id="@+id/widget_day_3_detail_icons"
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
-                        android:adjustViewBounds="true"
-                        android:contentDescription="@string/weather_icon_description"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/weather_cloudy" />
-
-                    <TextView
-                        android:id="@+id/widget_day_3_detail_temps"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans"
-                        android:gravity="center"
-                        android:includeFontPadding="false"
-                        android:lineSpacingExtra="6dp"
-                        android:maxLines="1"
-                        android:text="--°  ·  --°  ·  --°  ·  --°"
-                        android:textColor="@color/white"
-                        android:textSize="30sp" />
-                </LinearLayout>
+                    android:contentDescription="@string/day_detail_description"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/weather_cloudy" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="0dp"
@@ -654,51 +546,15 @@
                     android:textSize="34sp"
                     android:textStyle="bold" />
 
-                <LinearLayout
+                <ImageView
                     android:id="@+id/widget_day_4_detail"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_marginTop="6dp"
                     android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/widget_day_4_detail_times"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans"
-                        android:gravity="center"
-                        android:includeFontPadding="false"
-                        android:lineSpacingExtra="6dp"
-                        android:maxLines="1"
-                        android:text="06  ·  12  ·  18  ·  00"
-                        android:textColor="@color/white"
-                        android:textSize="30sp" />
-
-                    <ImageView
-                        android:id="@+id/widget_day_4_detail_icons"
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
-                        android:adjustViewBounds="true"
-                        android:contentDescription="@string/weather_icon_description"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/weather_cloudy" />
-
-                    <TextView
-                        android:id="@+id/widget_day_4_detail_temps"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans"
-                        android:gravity="center"
-                        android:includeFontPadding="false"
-                        android:lineSpacingExtra="6dp"
-                        android:maxLines="1"
-                        android:text="--°  ·  --°  ·  --°  ·  --°"
-                        android:textColor="@color/white"
-                        android:textSize="30sp" />
-                </LinearLayout>
+                    android:contentDescription="@string/day_detail_description"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/weather_cloudy" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="0dp"
@@ -740,51 +596,15 @@
                     android:textSize="34sp"
                     android:textStyle="bold" />
 
-                <LinearLayout
+                <ImageView
                     android:id="@+id/widget_day_5_detail"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_marginTop="6dp"
                     android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/widget_day_5_detail_times"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans"
-                        android:gravity="center"
-                        android:includeFontPadding="false"
-                        android:lineSpacingExtra="6dp"
-                        android:maxLines="1"
-                        android:text="06  ·  12  ·  18  ·  00"
-                        android:textColor="@color/white"
-                        android:textSize="30sp" />
-
-                    <ImageView
-                        android:id="@+id/widget_day_5_detail_icons"
-                        android:layout_width="match_parent"
-                        android:layout_height="0dp"
-                        android:layout_weight="1"
-                        android:adjustViewBounds="true"
-                        android:contentDescription="@string/weather_icon_description"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/weather_cloudy" />
-
-                    <TextView
-                        android:id="@+id/widget_day_5_detail_temps"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans"
-                        android:gravity="center"
-                        android:includeFontPadding="false"
-                        android:lineSpacingExtra="6dp"
-                        android:maxLines="1"
-                        android:text="--°  ·  --°  ·  --°  ·  --°"
-                        android:textColor="@color/white"
-                        android:textSize="30sp" />
-                </LinearLayout>
+                    android:contentDescription="@string/day_detail_description"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/weather_cloudy" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
@@ -74,7 +75,9 @@ public final class MainActivity extends Activity {
         setLoading(false);
         WeatherStore.save(this, data);
         city.setText(data.city);
-        icon.setText(WeatherText.icon(data.weatherCode));
+        icon.setText("");
+        icon.setBackgroundResource(WeatherIconMapper.drawable(data.weatherCode,
+                data.currentRainRate, data.currentSnowfallRate));
         temperature.setText(WeatherText.temperature(data.temperature));
         details.setText(getString(R.string.current_details,
                 WeatherText.description(data.weatherCode), data.apparentTemperature, data.windSpeed));
@@ -108,8 +111,9 @@ public final class MainActivity extends Activity {
             TextView item = makeForecastItem();
             String time = data.hourlyTimes.get(i);
             String hour = time.length() >= 16 ? time.substring(11, 16) : time;
-            item.setText(getString(R.string.hourly_item, hour,
-                    WeatherText.icon(data.hourlyCodes.get(i)), data.hourlyTemperatures.get(i)));
+            item.setText(getString(R.string.hourly_item, hour, data.hourlyTemperatures.get(i)));
+            setForecastIcon(item, WeatherIconMapper.drawable(data.hourlyCodes.get(i),
+                    data.hourlyRainRates.get(i), data.hourlySnowfallRates.get(i)), 48);
             hourlyContainer.addView(item);
         }
     }
@@ -131,7 +135,9 @@ public final class MainActivity extends Activity {
         for (int i = 0; i < data.dailyDates.size(); i++) {
             TextView item = makeForecastItem();
             item.setText(getString(R.string.daily_item, formatDay(data.dailyDates.get(i)),
-                    WeatherText.icon(data.dailyCodes.get(i)), data.dailyMin.get(i), data.dailyMax.get(i)));
+                    data.dailyMin.get(i), data.dailyMax.get(i)));
+            setForecastIcon(item, WeatherIconMapper.drawable(data.dailyCodes.get(i),
+                    data.dailyRainMaxRates.get(i), data.dailySnowfallMaxRates.get(i)), 52);
             dailyContainer.addView(item);
         }
     }
@@ -147,6 +153,15 @@ public final class MainActivity extends Activity {
         params.setMargins(0, 0, 0, 8);
         item.setLayoutParams(params);
         return item;
+    }
+
+    private void setForecastIcon(TextView view, int drawableId, int sizeDp) {
+        Drawable drawable = getDrawable(drawableId);
+        if (drawable == null) return;
+        int size = Math.round(sizeDp * getResources().getDisplayMetrics().density);
+        drawable.setBounds(0, 0, size, size);
+        view.setCompoundDrawables(drawable, null, null, null);
+        view.setCompoundDrawablePadding(Math.round(12 * getResources().getDisplayMetrics().density));
     }
 
     private String formatDay(String isoDate) {

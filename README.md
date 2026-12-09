@@ -1,40 +1,57 @@
-# Wetter-WE 1.9 – Einheitliche Wettergrafiken im Tagesverlauf
+# Wetter-WE 2.0 – Niederschlagsintensität und ruhiger Widget-Hintergrund
 
-Version 1.9 setzt den vereinbarten Feinschliff **im Java-Quellcode und im regulären Android-Projekt** um. Die kleinen Symbole im unteren Tagesverlauf verwenden jetzt dieselben acht PNG-Wettergrafiken wie die großen Anzeigen oben.
+Dieses Projekt ist die updatefähige Quellfassung von Wetter-WE 2.0. Es baut regulär aus Java/XML/PNG-Quellen; keine APK wurde nachträglich verändert.
 
-## Gezielte Änderung
+## Sichtbare Änderungen
 
-Für 06, 12, 18 und 00 Uhr wird pro Tageskarte eine kleine PNG-Leiste erzeugt:
+- Regen: dunkle Wolke mit kräftig blauen Tropfen in **exakt 1, 2 oder 3 Reihen**.
+- Schnee: helle weiße Wolke mit klaren, blau konturierten weißen Flocken in **exakt 1, 2 oder 3 Reihen**.
+- Die sechs Grafiken werden in der App, im aktuellen Widget-Wetter, in den fünf Stundenkarten, in den Tageskarten und in den kleinen 06/12/18/00-Verlaufssymbolen verwendet.
+- Der Widget-Hintergrund behält den bisherigen dunklen Blauton der linken Seite. Der frühere starke Verlauf ins Hellblaue wurde auf eine sehr dezente Abstufung `#052A5A` → `#062D5E` → `#073162` reduziert.
+- Proportionen und Schriftgrößen entsprechen der funktionierenden 1.8-Linie. Die Detailverläufe bleiben innerhalb derselben Tageskartenfläche.
 
-- sonnig: leuchtend gelbe Sonne mit Strahlen
-- heiter: Sonne hinter heller Wolke
-- bewölkt: graue Wolken
-- Regen/Nieselregen: dunkle graue Wolke mit kräftig blauen Tropfen
-- Schauer: Sonne bzw. Wolke mit blauen Tropfen
-- Schnee/Schneeschauer: weiße Wolke mit klaren Schneeflocken
-- Gewitter: dunkle Wolke, gelber Blitz und Regen
-- Nebel: helle Wolke mit Nebellinien
+## Niederschlagsdaten und Zuordnung
 
-Regen und Schnee bleiben auch in 64 × 64 Pixel großen Einzelsymbolen deutlich verschieden. Es werden keine Emoji- oder Schriftzeichen mehr für diesen unteren Symbolbereich verwendet.
+Die Open-Meteo-Abfrage fordert zusätzlich an:
 
-## Unverändert
+- aktuell: `rain`, `snowfall` und `interval`
+- stündlich: `rain`, `snowfall`
 
-- Paketname `com.softstar.wetterwe`
-- Ortssuche, Open-Meteo-Wetterabruf, Datenspeicherung und Widget-Aktualisierung
-- alle acht PNG-Wettergrafiken (bytegleich mit der gelieferten Version 1.8)
-- Signaturschlüssel und damit vorgesehene direkte Updatefähigkeit über 1.8
-- bewährte Schriftgrößen und Proportionen aus 1.8
+Aktuelle Summen werden über `interval` auf eine Stundenrate normalisiert. Tageskarten verwenden die höchste stündliche Rate des jeweiligen Tages. Falls eine Menge fehlt oder 0 ist, dient der WMO-Wettercode als nachvollziehbarer Fallback.
 
-## Technische Umsetzung
+| Symbolstufe | Regen (mm/h) | Schnee (cm/h) | Darstellung |
+|---|---:|---:|---|
+| leicht | unter 2,5 | unter 1,0 | 1 Reihe |
+| mäßig | 2,5 bis unter 7,5 | 1,0 bis unter 3,0 | 2 Reihen |
+| stark | ab 7,5 | ab 3,0 | 3 Reihen |
 
-Jede Tageskarte behält den kompakten Aufbau. Der frühere dreizeilige Textbereich wurde durch einen RemoteViews-sicheren Block aus Zeitzeile, einer dynamisch erzeugten PNG-Leiste und Temperaturzeile ersetzt. Das Widget umfasst 79 Views bei maximaler Tiefe 6 und verwendet nur `LinearLayout`, `TextView`, `ImageView` und `TextClock`.
+Gewitter behält bewusst das vorhandene Blitzsymbol, damit der Blitz nicht durch ein reines Regensymbol verdeckt wird. Alle anderen Wettersymbole bleiben unverändert.
 
-Version: **1.9**, `versionCode 19`.
+## Widget-Sicherheit
 
-## Vorschau
+Die kleinen 06/12/18/00-Symbole werden je Tageskarte in ein kompaktes 220×120-Pixel-Bitmap gerendert. Dadurch bleibt das RemoteViews-Layout bei **64 Views**, Tiefe 5 und ausschließlich unterstützten Klassen (`LinearLayout`, `TextView`, `ImageView`, `TextClock`). Es entsteht nicht wieder die problematische 180-View-Struktur.
 
-`WIDGET-VORSCHAU-1.9.png` zeigt alle wichtigen Fälle, darunter Regen, Schnee und Gewitter im unteren Tagesverlauf.
+## Updatefähigkeit
+
+- Paket: `com.softstar.wetterwe`
+- Version: `2.0` (`versionCode 20`, höher als 1.8/18)
+- Signaturzertifikat: `B1:B2:3D:12:45:91:3B:F1:01:53:96:5E:D3:24:92:4E:C0:B3:D9:21:0C:0A:51:4F:AC:48:1F:BC:43:DB:35:4D`
+
+Der enthaltene private Testschlüssel stimmt mit den geprüften APKs 1.2, 1.3, 1.5 und 1.8 überein. Das Repository muss privat bleiben.
 
 ## Regulärer Build
 
-Der Workflow `.github/workflows/android.yml` baut mit Java 17, Gradle 8.11.1, Android Gradle Plugin 8.9.1 und Android SDK 35. Er prüft anschließend ZIP-Integrität, APK-Signatur, Zertifikatsfingerabdruck, Paketname, Versionsdaten, App-Label und Startaktivität und veröffentlicht das Artefakt `Wetter-WE-1.9-APK`.
+Der Workflow `.github/workflows/android.yml` verwendet Java 17, Gradle 8.11.1, Android Gradle Plugin 8.9.1 und Android SDK 35. Er führt Projekt- und Intensitätslogiktests aus, baut anschließend `:app:assembleDebug` und prüft die APK mit `apksigner` und `aapt2`.
+
+1. Projektinhalt in das bestehende **private** Repository übernehmen.
+2. GitHub Actions auf `main` ausführen lassen.
+3. Nur bei vollständig grünem Lauf das Artefakt `Wetter-WE-2.0-APK` herunterladen.
+4. Vor der Installation die bisherige 1.8 nicht deinstallieren; die 2.0 als Update installieren.
+5. Danach das Geräteprotokoll in `TESTPROTOKOLL.md` abarbeiten.
+
+## Vorschauen
+
+- `WIDGET-VORSCHAU-2.0.png`: vollständiges Widget mit gleichmäßigem Hintergrund.
+- `WETTERSYMBOLE-2.0-VORSCHAU.png`: sechs Intensitätssymbole in 256, 64, 32 und 24 Pixel.
+
+Der vollständige lokale Prüfstatus steht in `BUILD-STATUS.txt` und `PRUEFBERICHT.md`.
