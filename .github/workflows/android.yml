@@ -35,15 +35,14 @@ jobs:
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Projekt vollständig prüfen
-        run: python3 tools/validate_project.py
-
-      - name: Niederschlagslogik prüfen
         run: |
-          mkdir -p build/intensity-test
-          javac -encoding UTF-8 -Xlint:all -d build/intensity-test \
+          python3 tools/validate_project.py
+          python3 tools/validate_precipitation.py
+          mkdir -p build/precipitation-test
+          javac -d build/precipitation-test \
             app/src/main/java/com/softstar/wetterwe/PrecipitationIntensity.java \
-            tools/IntensityLogicTest.java
-          java -cp build/intensity-test com.softstar.wetterwe.IntensityLogicTest
+            tools/PrecipitationIntensityTest.java
+          java -cp build/precipitation-test com.softstar.wetterwe.PrecipitationIntensityTest
 
       - name: APK bauen
         run: gradle :app:clean :app:assembleDebug --stacktrace --warning-mode all
