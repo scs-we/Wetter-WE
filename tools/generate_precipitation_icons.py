@@ -1,122 +1,103 @@
 #!/usr/bin/env python3
-"""Generate the six approved precipitation-intensity icons reproducibly."""
-from __future__ import annotations
+"""Generate the six precipitation-intensity resources used by Wetter-WE 2.0.
 
+The cloud artwork comes from the established Wetter-WE icon family. Only the
+precipitation area is rebuilt, making 1, 2, and 3 horizontal rows explicit.
+"""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "app/src/main/res/drawable-nodpi"
-SIZE = 256
-SCALE = 4
+DRAWABLES = ROOT / "app/src/main/res/drawable-nodpi"
 
 
-def gradient_cloud(light: bool) -> Image.Image:
-    size = SIZE * SCALE
-    mask = Image.new("L", (size, size), 0)
-    draw = ImageDraw.Draw(mask)
-    # A broad cloud that stays recognisable when reduced to 24–32 px.
-    parts = [
-        (43, 74, 123, 139),
-        (84, 45, 168, 139),
-        (135, 63, 216, 139),
-        (34, 94, 225, 145),
-    ]
-    for box in parts:
-        draw.ellipse(tuple(v * SCALE for v in box), fill=255)
-    draw.rounded_rectangle((34*SCALE, 94*SCALE, 225*SCALE, 145*SCALE), radius=24*SCALE, fill=255)
-
-    shadow = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    shadow_mask = mask.filter(ImageFilter.GaussianBlur(4*SCALE))
-    shadow.putalpha(shadow_mask.point(lambda a: int(a * 0.50)))
-    shadow_colour = (12, 30, 55, 150) if not light else (54, 103, 137, 120)
-    tint = Image.new("RGBA", (size, size), shadow_colour)
-    tint.putalpha(shadow.getchannel("A"))
-    shifted = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    shifted.alpha_composite(tint, (0, 5*SCALE))
-
-    top = (108, 126, 151) if not light else (255, 255, 255)
-    bottom = (47, 61, 82) if not light else (207, 232, 247)
-    grad = Image.new("RGBA", (size, size))
-    gp = grad.load()
-    for y in range(size):
-        t = min(1.0, max(0.0, (y/SCALE - 45) / 105.0))
-        c = tuple(round(top[i]*(1-t) + bottom[i]*t) for i in range(3)) + (255,)
-        for x in range(size):
-            gp[x, y] = c
-    grad.putalpha(mask)
-    shifted.alpha_composite(grad)
-
-    # Strong upper highlight; the dark rain cloud still remains clearly dark.
-    high = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    hd = ImageDraw.Draw(high)
-    hd.arc((58*SCALE, 63*SCALE, 190*SCALE, 139*SCALE), 195, 330,
-           fill=((214, 228, 244, 155) if not light else (255, 255, 255, 220)), width=3*SCALE)
-    shifted.alpha_composite(high)
-    return shifted
+def cloud_only(name: str) -> Image.Image:
+    image = Image.open(DRAWABLES / name).convert("RGBA")
+    pixels = image.load()
+    # Existing symbols place precipitation below the cloud. Keep the cloud and
+    # its shadow untouched; remove only the old rain/snow marks.
+    for y in range(174, image.height):
+        for x in range(image.width):
+            pixels[x, y] = (0, 0, 0, 0)
+    return image
 
 
-def draw_drop(draw: ImageDraw.ImageDraw, cx: int, cy: int) -> None:
-    cx *= SCALE; cy *= SCALE
-    # Large cobalt-blue teardrop with cyan highlight and navy outline.
-    pts = [(cx, cy-10*SCALE), (cx-8*SCALE, cy+3*SCALE), (cx-7*SCALE, cy+9*SCALE),
-           (cx, cy+13*SCALE), (cx+7*SCALE, cy+9*SCALE), (cx+8*SCALE, cy+3*SCALE)]
-    draw.polygon(pts, fill=(10, 83, 226, 255), outline=(0, 38, 130, 255), width=2*SCALE)
-    draw.ellipse((cx-4*SCALE, cy+1*SCALE, cx+5*SCALE, cy+10*SCALE), fill=(20, 111, 240, 255))
-    draw.ellipse((cx-3*SCALE, cy-1*SCALE, cx, cy+3*SCALE), fill=(117, 220, 255, 235))
+def rain_drop_layer(centres):
+    glow = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    for x, y in centres:
+        gd.line((x + 4, y - 8, x - 4, y + 9), fill=(53, 211, 255, 150), width=9)
+    glow = glow.filter(ImageFilter.GaussianBlur(4))
+
+    marks = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    md = ImageDraw.Draw(marks)
+    for x, y in centres:
+        md.polygon([(x + 3, y - 10), (x + 8, y - 10), (x - 1, y + 11), (x - 7, y + 11)],
+                   fill=(75, 210, 255, 255))
+        md.line((x + 5, y - 8, x - 2, y + 8), fill=(166, 239, 255, 255), width=2)
+    glow.alpha_composite(marks)
+    return glow
 
 
-def draw_flake(draw: ImageDraw.ImageDraw, cx: int, cy: int) -> None:
-    cx *= SCALE; cy *= SCALE; r = 10*SCALE
-    # Blue halo keeps white flakes visible on the widget's blue background.
-    for colour, width in [((66, 155, 211, 235), 5*SCALE), ((255, 255, 255, 255), 2*SCALE)]:
-        draw.line((cx-r, cy, cx+r, cy), fill=colour, width=width)
-        draw.line((cx-r//2, cy-int(r*0.87), cx+r//2, cy+int(r*0.87)), fill=colour, width=width)
-        draw.line((cx-r//2, cy+int(r*0.87), cx+r//2, cy-int(r*0.87)), fill=colour, width=width)
-    draw.ellipse((cx-2*SCALE, cy-2*SCALE, cx+2*SCALE, cy+2*SCALE), fill=(255, 255, 255, 255))
+def snowflake(draw: ImageDraw.ImageDraw, x: int, y: int, radius: int, color, width: int):
+    import math
+    for angle in (0, 60, 120):
+        a = math.radians(angle)
+        dx, dy = math.cos(a) * radius, math.sin(a) * radius
+        draw.line((x - dx, y - dy, x + dx, y + dy), fill=color, width=width)
+        # Small branches make each row readable even after widget scaling.
+        for sign in (-1, 1):
+            ex, ey = x + sign * dx, y + sign * dy
+            for branch in (-32, 32):
+                b = math.radians(angle + (180 if sign < 0 else 0) + branch)
+                draw.line((ex, ey, ex - math.cos(b) * radius * 0.42,
+                           ey - math.sin(b) * radius * 0.42), fill=color, width=max(1, width - 1))
 
 
-def icon(kind: str, rows: int) -> Image.Image:
-    image = gradient_cloud(light=kind == "snow")
-    draw = ImageDraw.Draw(image)
-    row_y = {1: [174], 2: [158, 196], 3: [151, 184, 217]}[rows]
-    base_x = [66, 108, 150, 192]
-    for row, y in enumerate(row_y):
-        xs = [x + (8 if row % 2 else 0) for x in base_x]
-        for x in xs:
-            if kind == "rain":
-                draw_drop(draw, x, y)
-            else:
-                draw_flake(draw, x, y)
-    return image.resize((SIZE, SIZE), Image.Resampling.LANCZOS)
+def snow_layer(centres):
+    glow = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    for x, y in centres:
+        snowflake(gd, x, y, 9, (186, 231, 255, 150), 5)
+    glow = glow.filter(ImageFilter.GaussianBlur(4))
+
+    marks = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    md = ImageDraw.Draw(marks)
+    for x, y in centres:
+        snowflake(md, x, y, 9, (242, 250, 255, 255), 3)
+        md.ellipse((x - 2, y - 2, x + 2, y + 2), fill=(255, 255, 255, 255))
+    glow.alpha_composite(marks)
+    return glow
 
 
-def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    generated = []
-    labels = ["light", "moderate", "heavy"]
-    for kind in ("rain", "snow"):
-        for rows, label in enumerate(labels, 1):
-            path = OUT / f"weather_{kind}_{label}.png"
-            image = icon(kind, rows)
-            image.save(path, optimize=True)
-            generated.append((kind, rows, image))
+def positions(rows: int, kind: str):
+    if rows == 1:
+        ys = [201]
+    elif rows == 2:
+        ys = [190, 224]
+    else:
+        ys = [184, 215, 244]
+    base_x = [68, 108, 148, 188]
+    result = []
+    for row, y in enumerate(ys):
+        shift = 15 if row % 2 else 0
+        for x in base_x:
+            xx = x + shift
+            if xx <= 204:
+                result.append((xx, y))
+    return result
 
-    # A review sheet at three sizes makes small-icon differentiation inspectable.
-    sheet = Image.new("RGB", (960, 560), (5, 42, 90))
-    d = ImageDraw.Draw(sheet)
-    for col, (_, rows, image) in enumerate(generated):
-        x = 20 + col * 155
-        d.text((x, 18), f"{rows} row{'s' if rows > 1 else ''}", fill="white")
-        sheet.paste(image, (x, 48), image)
-        for n, size in enumerate((64, 32, 24)):
-            small = image.resize((size, size), Image.Resampling.LANCZOS)
-            sheet.paste(small, (x + n*44, 326), small)
-            d.text((x+n*44, 394), str(size), fill=(205, 232, 255))
-    d.text((20, 450), "Rain: dark cloud + saturated blue drops   |   Snow: white cloud + outlined white flakes", fill="white")
-    (ROOT / "WETTERSYMBOLE-2.0-VORSCHAU.png").write_bytes(b"")
-    sheet.save(ROOT / "WETTERSYMBOLE-2.0-VORSCHAU.png", optimize=True)
+
+def create_family(kind: str, source: str):
+    names = {1: "light", 2: "moderate", 3: "heavy"}
+    for rows, label in names.items():
+        image = cloud_only(source)
+        layer = rain_drop_layer(positions(rows, kind)) if kind == "rain" else snow_layer(positions(rows, kind))
+        image.alpha_composite(layer)
+        image.save(DRAWABLES / f"weather_{kind}_{label}.png", optimize=True)
 
 
 if __name__ == "__main__":
-    main()
+    create_family("rain", "weather_rain.png")
+    create_family("snow", "weather_snow.png")
+    print("Generated six Wetter-WE precipitation intensity icons.")

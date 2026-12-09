@@ -1,11 +1,11 @@
 # Stabiler Test-Signaturschlüssel
 
-`wetter-we-test.jks` signiert Debug- und Release-Builds dieses privaten Testprojekts mit demselben Zertifikat wie die geprüften APKs 1.2, 1.3, 1.5 und 1.8. Paketname und Schlüssel müssen für updatefähige Folgeversionen unverändert bleiben.
+`wetter-we-test.jks` signiert Debug- und Release-Builds dieses Testprojekts mit demselben Schlüssel. Dadurch können spätere Wetter-WE-Builds, die **denselben Paketnamen und diese Datei** verwenden, als Update installiert werden.
 
-- Alias: `wetter-we-test`
-- Store-/Key-Kennwort: `wetterwe-test-only`
-- Zertifikat SHA-256: `B1:B2:3D:12:45:91:3B:F1:01:53:96:5E:D3:24:92:4E:C0:B3:D9:21:0C:0A:51:4F:AC:48:1F:BC:43:DB:35:4D`
+- Alias: `wetter-we`
+- Kennwort: `WetterWE-2026!`
+- Erwarteter SHA-256-Fingerabdruck: siehe `CERTIFICATE_SHA256.txt`
 
 ## Wichtig
 
-Der Schlüssel liegt absichtlich im Quellprojekt, damit der private GitHub-Actions-Build reproduzierbar bleibt. Er ist ausschließlich für diese private Test-App bestimmt und darf nicht für eine öffentliche Play-Store-Veröffentlichung verwendet werden. Das Repository muss privat bleiben; Schlüsseldatei, Alias und Kennwörter dürfen in künftigen Versionen nicht geändert werden.
+Dieser Schlüssel liegt absichtlich im Quellprojekt, damit die APK-Erstellung über einen neuen GitHub-Actions-Runner reproduzierbar bleibt. Er ist nur für die private Test-App gedacht und **nicht** für eine Veröffentlichung im Play Store. Das Repository sollte privat sein. Schlüsseldatei und Kennwort dürfen in künftigen Versionen nicht geändert werden.

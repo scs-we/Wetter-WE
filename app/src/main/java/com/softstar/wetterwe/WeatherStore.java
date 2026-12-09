@@ -20,9 +20,10 @@ final class WeatherStore {
                 .putLong("longitude", Double.doubleToRawLongBits(data.longitude))
                 .putString("temperature", WeatherText.temperature(data.temperature))
                 .putString("description", WeatherText.description(data.weatherCode))
+                .putString("icon", WeatherText.icon(data.weatherCode))
                 .putInt("weather_code", data.weatherCode)
-                .putString("current_rain_rate", Double.toString(data.currentRainRate))
-                .putString("current_snowfall_rate", Double.toString(data.currentSnowfallRate))
+                .putString("current_rain_hourly", Double.toString(data.currentRainPerHour))
+                .putString("current_snowfall_hourly", Double.toString(data.currentSnowfallPerHour))
                 .putString("current_time", data.currentTime == null ? "" : data.currentTime)
                 .putString("current_details", String.format(Locale.GERMANY,
                         "Gefühlt %.0f °C · Wind %.0f km/h", data.apparentTemperature, data.windSpeed))
@@ -30,14 +31,12 @@ final class WeatherStore {
                 .putString("hourly_times", joinStrings(data.hourlyTimes))
                 .putString("hourly_temperatures", joinDoubles(data.hourlyTemperatures))
                 .putString("hourly_codes", joinIntegers(data.hourlyCodes))
-                .putString("hourly_rain_rates", joinDoubles(data.hourlyRainRates))
-                .putString("hourly_snowfall_rates", joinDoubles(data.hourlySnowfallRates))
+                .putString("hourly_rain", joinDoubles(data.hourlyRain))
+                .putString("hourly_snowfall", joinDoubles(data.hourlySnowfall))
                 .putString("daily_dates", joinStrings(data.dailyDates))
                 .putString("daily_max", joinDoubles(data.dailyMax))
                 .putString("daily_min", joinDoubles(data.dailyMin))
                 .putString("daily_codes", joinIntegers(data.dailyCodes))
-                .putString("daily_rain_max_rates", joinDoubles(data.dailyRainMaxRates))
-                .putString("daily_snowfall_max_rates", joinDoubles(data.dailySnowfallMaxRates))
                 .apply();
     }
 
@@ -90,15 +89,6 @@ final class WeatherStore {
             }
         }
         return values;
-    }
-
-    static double number(SharedPreferences prefs, String key) {
-        String value = prefs.getString(key, "0");
-        try {
-            return value == null ? 0.0 : Double.parseDouble(value);
-        } catch (NumberFormatException ignored) {
-            return 0.0;
-        }
     }
 
     private static String joinStrings(List<String> values) {

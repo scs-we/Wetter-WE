@@ -395,16 +395,14 @@
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="34sp"
                     android:textStyle="bold" />
-
                 <ImageView
                     android:id="@+id/widget_day_1_detail"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_marginTop="6dp"
                     android:layout_weight="1"
-                    android:contentDescription="@string/day_detail_description"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/weather_cloudy" />
+                    android:contentDescription="@string/weather_icon_description"
+                    android:scaleType="centerInside" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="0dp"
@@ -445,16 +443,14 @@
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="34sp"
                     android:textStyle="bold" />
-
                 <ImageView
                     android:id="@+id/widget_day_2_detail"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_marginTop="6dp"
                     android:layout_weight="1"
-                    android:contentDescription="@string/day_detail_description"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/weather_cloudy" />
+                    android:contentDescription="@string/weather_icon_description"
+                    android:scaleType="centerInside" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="0dp"
@@ -495,16 +491,14 @@
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="34sp"
                     android:textStyle="bold" />
-
                 <ImageView
                     android:id="@+id/widget_day_3_detail"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_marginTop="6dp"
                     android:layout_weight="1"
-                    android:contentDescription="@string/day_detail_description"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/weather_cloudy" />
+                    android:contentDescription="@string/weather_icon_description"
+                    android:scaleType="centerInside" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="0dp"
@@ -545,16 +539,14 @@
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="34sp"
                     android:textStyle="bold" />
-
                 <ImageView
                     android:id="@+id/widget_day_4_detail"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_marginTop="6dp"
                     android:layout_weight="1"
-                    android:contentDescription="@string/day_detail_description"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/weather_cloudy" />
+                    android:contentDescription="@string/weather_icon_description"
+                    android:scaleType="centerInside" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="0dp"
@@ -595,16 +587,14 @@
                     android:textColor="@color/widget_text_secondary"
                     android:textSize="34sp"
                     android:textStyle="bold" />
-
                 <ImageView
                     android:id="@+id/widget_day_5_detail"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_marginTop="6dp"
                     android:layout_weight="1"
-                    android:contentDescription="@string/day_detail_description"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/weather_cloudy" />
+                    android:contentDescription="@string/weather_icon_description"
+                    android:scaleType="centerInside" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

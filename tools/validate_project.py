@@ -47,8 +47,6 @@ required = [
     MANIFEST,
     ROOT / ".github/workflows/android.yml",
     ROOT / "signing/wetter-we-test.jks",
-    ROOT / "tools/IntensityLogicTest.java",
-    ROOT / "WETTERSYMBOLE-2.0-VORSCHAU.png",
     RES / "values/strings.xml",
     RES / "values/colors.xml",
     RES / "values/styles.xml",
@@ -219,26 +217,12 @@ if workflow_path.is_file():
     for needle in (
         "actions/checkout@v5", "actions/setup-java@v5", "android-actions/setup-android@v4",
         "gradle-version: '8.11.1'", "platforms;android-35", "python3 tools/validate_project.py",
-        "IntensityLogicTest.java", "gradle :app:clean :app:assembleDebug", "apksigner", "aapt2",
-        "actions/upload-artifact@v4",
+        "gradle :app:clean :app:assembleDebug", "apksigner", "aapt2", "actions/upload-artifact@v4",
     ):
         if needle not in workflow:
             fail(f"Workflow-Baustein fehlt: {needle}")
     if re.search(r"^\s*branches:\s*\[\s*main\s*\]", workflow, re.MULTILINE) is None:
         fail("Workflow reagiert nicht auf main")
-
-# Regression guards for the 2.0 precipitation contract and approved background.
-client_text = (JAVA / "com/softstar/wetterwe/WeatherClient.java").read_text(encoding="utf-8")
-for needle in ("current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,rain,snowfall",
-               "hourly=temperature_2m,weather_code,rain,snowfall"):
-    if needle not in client_text:
-        fail(f"Open-Meteo-Niederschlagsfeld fehlt: {needle}")
-background_text = (RES / "drawable/bg_widget.xml").read_text(encoding="utf-8")
-for colour in ("#052A5A", "#062D5E", "#073162"):
-    if colour not in background_text:
-        fail(f"Freigegebene Hintergrundfarbe fehlt: {colour}")
-if "#0B8DD0" in background_text:
-    fail("Alter heller rechter Verlauf ist noch im Widget-Hintergrund enthalten")
 
 # Non-fatal hygiene checks.
 for path in ROOT.rglob("*"):

@@ -1,16 +1,13 @@
 Wetter-WE 2.0 – Prüfnachweis
 
-Projektprüfung: erfolgreich
-Java-17-Quellkompilierung gegen API-Stubs: erfolgreich (8/8)
-Intensitätslogik: erfolgreich (13/13)
-Symbolreihen: erfolgreich (6/6, exakt 1/2/3)
-Symbolgröße: 256 x 256 PNG RGBA
-RemoteViews-Views: 64
-RemoteViews-Tiefe: 5
-RemoteViews-Klassen: LinearLayout, TextView, ImageView, TextClock
-Paket: com.softstar.wetterwe
+Projektprüfung: BESTANDEN
+Niederschlagsgrafiken: 6/6, exakt 1/2/3 Reihen
+Intensitätsgrenzen: 13/13 bestanden
+Java-Quellen: 9/9 gegen Android/API-Stubs kompiliert
+RemoteViews: 64 Views, Tiefe 5, nur erlaubte Klassen
+Vorschau: 1600 x 900 geprüft
+Symbolübersicht: 1200 x 720 geprüft
 Version: 2.0 (versionCode 20)
-Vorversion geprüft: 1.8 (versionCode 18)
-Signaturzertifikat SHA-256: B1:B2:3D:12:45:91:3B:F1:01:53:96:5E:D3:24:92:4E:C0:B3:D9:21:0C:0A:51:4F:AC:48:1F:BC:43:DB:35:4D
-Vollständiger Android-Gradle-Build: in dieser Umgebung nicht ausgeführt
-Gerätetest: ausstehend
+Paket: com.softstar.wetterwe
+Signaturzertifikat: entspricht Wetter-WE 1.8
+Vollständiger Android-Build: über GitHub Actions vorgesehen

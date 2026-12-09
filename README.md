@@ -1,57 +1,43 @@
-# Wetter-WE 2.0 – Niederschlagsintensität und ruhiger Widget-Hintergrund
+# Wetter-WE 2.0 – korrigierte Vorschaufassung
 
-Dieses Projekt ist die updatefähige Quellfassung von Wetter-WE 2.0. Es baut regulär aus Java/XML/PNG-Quellen; keine APK wurde nachträglich verändert.
+Diese Fassung passt ausschließlich die zuletzt gewünschten Punkte an. Aufbau, Kartenproportionen, übrige Schriftgrößen, Paketname und Signierung bleiben auf der stabilen Wetter-WE-Linie.
 
-## Sichtbare Änderungen
+## Sichtbare Korrekturen
 
-- Regen: dunkle Wolke mit kräftig blauen Tropfen in **exakt 1, 2 oder 3 Reihen**.
-- Schnee: helle weiße Wolke mit klaren, blau konturierten weißen Flocken in **exakt 1, 2 oder 3 Reihen**.
-- Die sechs Grafiken werden in der App, im aktuellen Widget-Wetter, in den fünf Stundenkarten, in den Tageskarten und in den kleinen 06/12/18/00-Verlaufssymbolen verwendet.
-- Der Widget-Hintergrund behält den bisherigen dunklen Blauton der linken Seite. Der frühere starke Verlauf ins Hellblaue wurde auf eine sehr dezente Abstufung `#052A5A` → `#062D5E` → `#073162` reduziert.
-- Proportionen und Schriftgrößen entsprechen der funktionierenden 1.8-Linie. Die Detailverläufe bleiben innerhalb derselben Tageskartenfläche.
+- Der fast gleichmäßige blau-graue Hintergrund bleibt erhalten und wurde nur minimal aufgehellt: `#082D5D` → `#093061` → `#0A3465`.
+- Die Wettersymbole im 06/12/18/00-Uhr-Verlauf der fünf Tageskarten werden wieder in der zuvor gut lesbaren Größe dargestellt.
+- Regen und Schnee besitzen je drei eigenständige PNG-Ressourcen mit exakt 1, 2 oder 3 Niederschlagsreihen.
+- Die Intensitätsgrafiken werden im aktuellen Wetter, in den fünf Stundenkarten, in der Tageszusammenfassung und im Tagesverlauf verwendet.
 
-## Niederschlagsdaten und Zuordnung
+## Intensitätsauswahl
 
-Die Open-Meteo-Abfrage fordert zusätzlich an:
+Open-Meteo liefert nun `rain` und `snowfall` sowohl für `current` als auch `hourly`. Aktuelle Intervallwerte werden auf eine Stundenrate normalisiert.
 
-- aktuell: `rain`, `snowfall` und `interval`
-- stündlich: `rain`, `snowfall`
+| Niederschlag | 1 Reihe | 2 Reihen | 3 Reihen |
+|---|---:|---:|---:|
+| Regen | unter 2,5 mm/h | 2,5 bis unter 7,5 mm/h | ab 7,5 mm/h |
+| Schnee | unter 0,5 cm/h | 0,5 bis unter 1,5 cm/h | ab 1,5 cm/h |
 
-Aktuelle Summen werden über `interval` auf eine Stundenrate normalisiert. Tageskarten verwenden die höchste stündliche Rate des jeweiligen Tages. Falls eine Menge fehlt oder 0 ist, dient der WMO-Wettercode als nachvollziehbarer Fallback.
+Wenn Open-Meteo keine positive Menge liefert, fällt die Auswahl auf die abgestufte Intensität des WMO-Wettercodes zurück. Gewitter behalten immer das Blitzsymbol.
 
-| Symbolstufe | Regen (mm/h) | Schnee (cm/h) | Darstellung |
-|---|---:|---:|---|
-| leicht | unter 2,5 | unter 1,0 | 1 Reihe |
-| mäßig | 2,5 bis unter 7,5 | 1,0 bis unter 3,0 | 2 Reihen |
-| stark | ab 7,5 | ab 3,0 | 3 Reihen |
+## RemoteViews-Sicherheit
 
-Gewitter behält bewusst das vorhandene Blitzsymbol, damit der Blitz nicht durch ein reines Regensymbol verdeckt wird. Alle anderen Wettersymbole bleiben unverändert.
+`widget_wetter.xml` enthält weiterhin nur `LinearLayout`, `TextView`, `ImageView` und `TextClock`. Das Widget bleibt bei 64 Views und Verschachtelungstiefe 5. Die vier Detailpunkte pro Tag werden als ein kompaktes, dynamisch gerendertes Bitmap in einem einzigen `ImageView` ausgegeben; so erscheinen die echten Niederschlags-PNGs ohne eine große Zahl zusätzlicher RemoteViews.
 
-## Widget-Sicherheit
-
-Die kleinen 06/12/18/00-Symbole werden je Tageskarte in ein kompaktes 220×120-Pixel-Bitmap gerendert. Dadurch bleibt das RemoteViews-Layout bei **64 Views**, Tiefe 5 und ausschließlich unterstützten Klassen (`LinearLayout`, `TextView`, `ImageView`, `TextClock`). Es entsteht nicht wieder die problematische 180-View-Struktur.
-
-## Updatefähigkeit
-
-- Paket: `com.softstar.wetterwe`
-- Version: `2.0` (`versionCode 20`, höher als 1.8/18)
-- Signaturzertifikat: `B1:B2:3D:12:45:91:3B:F1:01:53:96:5E:D3:24:92:4E:C0:B3:D9:21:0C:0A:51:4F:AC:48:1F:BC:43:DB:35:4D`
-
-Der enthaltene private Testschlüssel stimmt mit den geprüften APKs 1.2, 1.3, 1.5 und 1.8 überein. Das Repository muss privat bleiben.
-
-## Regulärer Build
-
-Der Workflow `.github/workflows/android.yml` verwendet Java 17, Gradle 8.11.1, Android Gradle Plugin 8.9.1 und Android SDK 35. Er führt Projekt- und Intensitätslogiktests aus, baut anschließend `:app:assembleDebug` und prüft die APK mit `apksigner` und `aapt2`.
-
-1. Projektinhalt in das bestehende **private** Repository übernehmen.
-2. GitHub Actions auf `main` ausführen lassen.
-3. Nur bei vollständig grünem Lauf das Artefakt `Wetter-WE-2.0-APK` herunterladen.
-4. Vor der Installation die bisherige 1.8 nicht deinstallieren; die 2.0 als Update installieren.
-5. Danach das Geräteprotokoll in `TESTPROTOKOLL.md` abarbeiten.
+Die fünf Detailbitmaps belegen zusammen rund 675 KiB und lassen damit Sicherheitsabstand zur Binder-Transaktionsgrenze.
 
 ## Vorschauen
 
-- `WIDGET-VORSCHAU-2.0.png`: vollständiges Widget mit gleichmäßigem Hintergrund.
-- `WETTERSYMBOLE-2.0-VORSCHAU.png`: sechs Intensitätssymbole in 256, 64, 32 und 24 Pixel.
+- `WIDGET-VORSCHAU-2.0-KORRIGIERT.png`: vollständiges Widget mit den wieder vergrößerten Detailgrafiken.
+- `WETTERSYMBOLE-2.0-KORRIGIERT-VORSCHAU.png`: sechs Regen-/Schneegrafiken.
 
-Der vollständige lokale Prüfstatus steht in `BUILD-STATUS.txt` und `PRUEFBERICHT.md`.
+## Build
+
+Der GitHub-Workflow verwendet Java 17, Gradle 8.11.1, Android Gradle Plugin 8.9.1 und Android SDK 35. Er prüft Ressourcen, XML, Niederschlagsgrafiken und 13 Intensitätsgrenzen, baut anschließend `Wetter-WE-2.0.apk` und validiert Signatur und Paketdaten.
+
+1. Projektinhalt in ein **privates** GitHub-Repository hochladen.
+2. GitHub Actions ausführen lassen.
+3. Das Artefakt `Wetter-WE-2.0-APK` herunterladen.
+4. Die vorhandene funktionierende 1.8 erst nach erfolgreichem 2.0-Test ersetzen.
+
+Der enthaltene private Testschlüssel ist ausschließlich für dieses private Projekt bestimmt. Sein Zertifikat entspricht der bereitgestellten APK 1.8.

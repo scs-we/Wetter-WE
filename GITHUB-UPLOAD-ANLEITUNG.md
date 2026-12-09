@@ -1,12 +1,10 @@
-# Wetter-WE 2.0 in GitHub bauen
+# Wetter-WE 2.0 in das bestehende private GitHub-Repository übernehmen
 
-1. Das bestehende Wetter-WE-Repository muss **privat** sein, weil `signing/wetter-we-test.jks` enthalten ist.
-2. Vor Änderungen einen Sicherungsbranch/Tag des funktionierenden 1.8-Stands anlegen.
-3. Den vollständigen Inhalt dieses Quellprojekts in den Repository-Root übernehmen; keine APK-Datei manuell bearbeiten.
-4. Prüfen, dass `.github/workflows/android.yml`, `app/`, `signing/` und `tools/` vorhanden sind.
-5. Auf `main` committen/pushen oder den Workflow manuell starten.
-6. In Actions müssen die Schritte Projektprüfung, Niederschlagslogik, APK-Build, APK-Prüfung und Upload grün sein.
-7. Das Artefakt `Wetter-WE-2.0-APK` herunterladen. Es enthält `Wetter-WE-2.0.apk`.
-8. Die 1.8 auf dem Gerät nicht deinstallieren. Die 2.0 als Update installieren und `TESTPROTOKOLL.md` abarbeiten.
+1. Die funktionierende Version 1.8 und das Repository vorher sichern.
+2. Den **Inhalt** dieses Projektordners in das bestehende **private** Repository hochladen.
+3. Verzeichnisstruktur unverändert lassen, insbesondere `.github/workflows/android.yml`, `app/`, `signing/` und `tools/`.
+4. Commit-Nachricht `Wetter-WE 2.0 – Hintergrund und Niederschlag korrigiert` verwenden.
+5. Unter **Actions** den Lauf `Wetter-WE 2.0 APK` abwarten.
+6. Das Artefakt `Wetter-WE-2.0-APK` herunterladen.
 
-Bei einem roten Workflow keine APK weitergeben. Den vollständigen Fehlertext und den betroffenen Schritt sichern.
+Vor der Installation `WIDGET-VORSCHAU-2.0-KORRIGIERT.png` und `WETTERSYMBOLE-2.0-KORRIGIERT-VORSCHAU.png` beurteilen. Die APK als Update über die bestehende Version installieren; nicht deinstallieren, damit Einstellungen erhalten bleiben.

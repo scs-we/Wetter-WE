@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "WIDGET-VORSCHAU-2.0.png"
+OUT = ROOT / "WIDGET-VORSCHAU-2.0-KORRIGIERT.png"
 ASSETS = ROOT / "app/src/main/res/drawable-nodpi"
 W, H = 1600, 900
 
@@ -27,13 +27,19 @@ def place_icon(canvas: Image.Image, name: str, box: tuple[int, int, int, int]):
     canvas.alpha_composite(icon, (x, y))
 
 
-img = Image.new("RGBA", (W, H), (5, 42, 90, 255))
+img = Image.new("RGBA", (W, H), (8, 45, 93, 255))
 p = img.load()
 for x in range(W):
     t = x / (W - 1)
-    # Preserve the previous dark-blue left edge across the full widget. Only a
-    # very subtle variation remains, instead of the former bright right edge.
-    c = tuple(int(a + (b - a) * t) for a, b in zip((5, 42, 90), (7, 49, 98)))
+    # The corrected 2.0 background stays almost uniform and is only three RGB
+    # steps brighter than the previously approved blue-grey background.
+    if t < 0.5:
+        f = t * 2
+        a, b = (8, 45, 93), (9, 48, 97)
+    else:
+        f = (t - 0.5) * 2
+        a, b = (9, 48, 97), (10, 52, 101)
+    c = tuple(int(v0 + (v1 - v0) * f) for v0, v1 in zip(a, b))
     for y in range(H):
         p[x, y] = (*c, 255)
 d = ImageDraw.Draw(img, "RGBA")
@@ -48,16 +54,16 @@ d.text((52, 34), "21:16", font=font(52), fill="white")
 d.text((54, 96), "Dienstag, 8. Dezember", font=font(22), fill=(217, 242, 255, 255))
 d.text((54, 130), "Hebertfelden, Deutschland", font=font(24, True), fill="white")
 d.text((54, 165), "Stand 21:15 Uhr · Antippen zum Öffnen", font=font(16), fill=(180, 220, 242, 220))
-place_icon(img, "snow_moderate", (830, 46, 980, 182))
-d.text((1002, 42), "−1 °C", font=font(50, True), fill="white")
-d.text((1004, 103), "Schnee", font=font(26, True), fill="white")
-d.text((1004, 142), "Gefühlt −4 °C · Wind 12 km/h", font=font(18), fill=(217, 242, 255, 255))
+place_icon(img, "rain_moderate", (830, 36, 990, 190))
+d.text((1002, 42), "4 °C", font=font(50, True), fill="white")
+d.text((1004, 103), "Regen", font=font(26, True), fill="white")
+d.text((1004, 142), "Gefühlt 1 °C · Wind 24 km/h", font=font(18), fill=(217, 242, 255, 255))
 
 # Hour strip (25%).
 d.text((28, 220), "DIE NÄCHSTEN FÜNF STUNDEN", font=font(17, True), fill=(217, 242, 255, 255))
-hours = [("22:00", "rain_light", "1°"), ("23:00", "rain_moderate", "1°"),
-         ("00:00", "rain_heavy", "2°"), ("01:00", "snow_light", "0°"),
-         ("02:00", "snow_heavy", "−1°")]
+hours = [("22:00", "rain_light", "4°"), ("23:00", "rain_moderate", "4°"),
+         ("00:00", "rain_heavy", "3°"), ("01:00", "cloudy", "3°"),
+         ("02:00", "partly_cloudy", "2°")]
 card_gap = 12
 card_w = (W - 44 - card_gap * 4) // 5
 y0, y1 = 250, 425
@@ -72,11 +78,11 @@ for i, (tm, ico, temp) in enumerate(hours):
 # Five large day cards (53%), each with four checkpoints in one compact block.
 d.text((28, 444), "5-TAGE-VORSCHAU · TAGESVERLAUF 06 / 12 / 18 / 00 UHR", font=font(17, True), fill=(217, 242, 255, 255))
 days = [
-    ("Heute", "rain_light", "2°", "0°", [("06", "cloudy", "0°"), ("12", "rain_light", "1°"), ("18", "rain_moderate", "1°"), ("00", "rain_heavy", "2°")]),
-    ("Morgen", "partly_cloudy", "7°", "2°", [("06", "rain_light", "2°"), ("12", "rain_moderate", "4°"), ("18", "partly_cloudy", "6°"), ("00", "cloudy", "6°")]),
-    ("Donnerstag", "snow_moderate", "6°", "1°", [("06", "snow_light", "5°"), ("12", "snow_moderate", "2°"), ("18", "snow_heavy", "1°"), ("00", "snow_light", "1°")]),
-    ("Freitag", "cloudy", "3°", "1°", [("06", "snow_light", "1°"), ("12", "snow_moderate", "2°"), ("18", "snow_heavy", "2°"), ("00", "partly_cloudy", "1°")]),
-    ("Samstag", "clear", "5°", "0°", [("06", "cloudy", "0°"), ("12", "snow_light", "2°"), ("18", "rain_light", "4°"), ("00", "clear", "5°")]),
+    ("Heute", "rain_heavy", "5°", "1°", [("06", "rain_light", "2°"), ("12", "rain_moderate", "4°"), ("18", "rain_heavy", "3°"), ("00", "cloudy", "2°")]),
+    ("Morgen", "snow_heavy", "2°", "−3°", [("06", "snow_light", "−2°"), ("12", "snow_moderate", "1°"), ("18", "snow_heavy", "0°"), ("00", "cloudy", "−1°")]),
+    ("Freitag", "partly_cloudy", "6°", "1°", [("06", "cloudy", "1°"), ("12", "partly_cloudy", "5°"), ("18", "rain_light", "3°"), ("00", "cloudy", "2°")]),
+    ("Samstag", "cloudy", "4°", "0°", [("06", "fog", "0°"), ("12", "cloudy", "3°"), ("18", "cloudy", "2°"), ("00", "cloudy", "1°")]),
+    ("Sonntag", "clear", "7°", "−1°", [("06", "cloudy", "−1°"), ("12", "clear", "6°"), ("18", "partly_cloudy", "3°"), ("00", "cloudy", "0°")]),
 ]
 y0, y1 = 474, 878
 for i, (name, ico, hi, lo, points) in enumerate(days):
@@ -89,7 +95,9 @@ for i, (name, ico, hi, lo, points) in enumerate(days):
     xs = [x0 + 40, x0 + 102, x0 + 166, x0 + 232]
     for xx, (hour, symbol, temp) in zip(xs, points):
         d.text((xx, y0+222), hour, font=font(17, True), fill=(200, 232, 250), anchor="ma")
-        place_icon(img, symbol, (xx-24, y0+235, xx+24, y0+283))
+        # Restored detail-symbol size: substantially larger than the previous
+        # 2.0 draft and equivalent to the approved 1.8 presentation.
+        place_icon(img, symbol, (xx-38, y0+234, xx+38, y0+310))
         d.text((xx, y0+319), temp, font=font(19, True), fill="white", anchor="ma")
 
 img.convert("RGB").save(OUT, quality=95)

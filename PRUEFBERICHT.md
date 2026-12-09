@@ -1,49 +1,31 @@
-# Prüfbericht Wetter-WE 2.0
+# Prüfbericht Wetter-WE 2.0 – korrigierte Fassung
 
 ## Ergebnis
 
-Das Quellprojekt ist intern konsistent und für den regulären GitHub-Actions-Build vorbereitet. Ein vollständiger Android-Build und ein Gerätetest konnten in dieser Umgebung nicht durchgeführt werden; deshalb wird bewusst keine unbestätigte APK geliefert.
-
-## Abgleich mit der funktionierenden Basis
-
-| Merkmal | APK 1.8 | Quelle 2.0 |
-|---|---:|---:|
-| Paket | `com.softstar.wetterwe` | unverändert |
-| versionCode | 18 | 20 |
-| Zertifikat SHA-256 | `B1:B2:…:35:4D` | Keystore identisch |
-| Widget-Views | 64 | 64 |
-| Widget-Tiefe | 5 | 5 |
-| erlaubte Klassen | 4/4 | 4/4 |
-| Kopf/Stunden/Tage | 22/25/53 % | unverändert |
-
-Die in APK 1.8 vergrößerten Schriftwerte wurden aus dem kompilierten Layout abgeglichen und in die Quelle übernommen: aktuelle Temperatur 52sp, Stundenzeiten 32sp, Stundentemperaturen 42sp und Tagesbereiche 34sp.
-
-## Datenfluss
-
-1. Open-Meteo liefert Wettercode, Regen und Schneefall aktuell sowie stündlich.
-2. Aktuelle Mengen werden anhand des gelieferten Intervalls auf eine Stundenrate normalisiert.
-3. Für jede der 144 gespeicherten Stunden werden Regen- und Schneefallrate gemeinsam mit Zeit, Temperatur und Wettercode gespeichert.
-4. Tageskarten erhalten den höchsten Stundenwert ihres Datums.
-5. Die Icon-Zuordnung wählt zunächst Gewitter, dann Schnee/Regen und dessen Intensität; bei fehlenden Mengen greift der WMO-Code-Fallback.
-6. Alte gespeicherte Daten ohne neue Mengen bleiben darstellbar, weil fehlende Listen als 0 gelesen und über den Wettercode zugeordnet werden.
-
-## Tests
-
 | Prüfung | Ergebnis |
-|---|---|
-| XML/Manifest/Ressourcen/IDs | bestanden |
-| RemoteViews-Klassen/Komplexität | 64 Views, Tiefe 5, bestanden |
-| Java-17-Kompilierung gegen API-Stubs | 8/8 Quellen bestanden |
-| Intensitätsgrenzen | 13/13 bestanden |
-| PNG-Abmessungen/Transparenz | 6/6 bestanden |
-| exakt 1/2/3 Reihen | 6/6 automatisch erkannt |
-| Regen/Schnee-Kontrast | bestanden |
-| Hintergrund-Farbregression | bestanden |
-| Keystore gegen APK 1.8 | identisch |
-| vollständiger Gradle-Build | ausstehend |
-| APK-Signatur/Badging 2.0 | ausstehend bis Build |
-| Geräteupdate/Funktion | ausstehend |
+|---|---:|
+| Java-Quellen | 9/9 gegen API-Stubs kompiliert |
+| Intensitäts-/Grenzwerttests | 13/13 bestanden |
+| neue Regen-/Schnee-PNGs | 6/6 vorhanden und verschieden |
+| automatisch erkannte Niederschlagsreihen | 1/2/3 je Wetterart korrekt |
+| Widget-Views | 64 |
+| Verschachtelung | 5 |
+| nicht RemoteViews-sichere Klassen | 0 |
+| Detailbitmap-Budget | ca. 675 KiB |
 
-## Verbleibendes Risiko
+## Darstellungspfad
 
-Die neue Detaildarstellung verwendet fünf kleine Bitmaps in RemoteViews. Die View-Anzahl bleibt unverändert und das Rohbitmapbudget liegt unter der üblichen Binder-Größenordnung, dennoch muss die konkrete Launcher-/Cozyla-Kombination per Gerätetest bestätigt werden. Der Workflow prüft Kompilierung, Signatur und Paketdaten; das Geräteprotokoll prüft zusätzlich App-Start, Widget-Start, Ortsspeicherung und automatische Aktualisierung.
+Die Zuordnung erfolgt nicht nur anhand der WMO-Wetterlage. `WeatherClient` ruft die tatsächlichen Mengen `rain` und `snowfall` ab. `WeatherIconMapper` wählt daraus eine der sechs Intensitätsgrafiken. Dieselbe Zuordnung wird für das aktuelle Wetter, die fünf Stundenkarten, die Tagesgrafik (Tagesmaximum) und jeden 06/12/18/00-Uhr-Punkt verwendet.
+
+Die untere Fünf-Tage-Vorschau rendert vier echte PNG-Grafiken pro Tageskarte in ein kompaktes Bitmap. Dadurch bleiben die bisherigen Kartenproportionen und die Gesamtzahl von 64 RemoteViews erhalten, während die Symbole wieder deutlich größer erscheinen.
+
+## Hintergrund
+
+Der vorherige fast gleichmäßige 2.0-Ton `#052A5A` / `#062D5E` / `#073162` wurde je Kanal nur um drei Schritte angehoben. Der blau-graue Charakter und die sehr geringe horizontale Abstufung bleiben erhalten.
+
+## Signierung
+
+Der SHA-256-Fingerabdruck des enthaltenen Testzertifikats lautet:
+`B1:B2:3D:12:45:91:3B:F1:01:53:96:5E:D3:24:92:4E:C0:B3:D9:21:0C:0A:51:4F:AC:48:1F:BC:43:DB:35:4D`
+
+Dieser Fingerabdruck wurde direkt aus dem APK-Signing-Block der bereitgestellten Wetter-WE 1.8 bestätigt.

@@ -14,10 +14,9 @@
     <string name="current_details">%1$s · gefühlt %2$.0f °C · Wind %3$.0f km/h</string>
     <string name="hourly_title">Nächste 24 Stunden</string>
     <string name="daily_title">5-Tage-Vorschau</string>
-    <string name="hourly_item">%1$s      %2$.0f °C</string>
-    <string name="daily_item">%1$s      %2$.0f / %3$.0f °C</string>
+    <string name="hourly_item">%1$s   %2$s   %3$.0f °C</string>
+    <string name="daily_item">%1$s   %2$s   %3$.0f / %4$.0f °C</string>
     <string name="weather_icon_description">Wettersymbol</string>
-    <string name="day_detail_description">Wetterverlauf um 06, 12, 18 und 00 Uhr</string>
     <string name="test_forecast_short">Heute sonnig</string>
     <string name="test_temperature">21 °C</string>
     <string name="widget_updated">Stand %1$s Uhr · Antippen zum Öffnen</string>

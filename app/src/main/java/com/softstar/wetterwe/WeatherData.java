@@ -10,19 +10,17 @@ final class WeatherData {
     double temperature;
     double apparentTemperature;
     double windSpeed;
-    double currentRainRate;
-    double currentSnowfallRate;
+    double currentRainPerHour;
+    double currentSnowfallPerHour;
     int weatherCode;
     String currentTime;
     final List<String> hourlyTimes = new ArrayList<>();
     final List<Double> hourlyTemperatures = new ArrayList<>();
     final List<Integer> hourlyCodes = new ArrayList<>();
-    final List<Double> hourlyRainRates = new ArrayList<>();
-    final List<Double> hourlySnowfallRates = new ArrayList<>();
+    final List<Double> hourlyRain = new ArrayList<>();
+    final List<Double> hourlySnowfall = new ArrayList<>();
     final List<String> dailyDates = new ArrayList<>();
     final List<Double> dailyMax = new ArrayList<>();
     final List<Double> dailyMin = new ArrayList<>();
     final List<Integer> dailyCodes = new ArrayList<>();
-    final List<Double> dailyRainMaxRates = new ArrayList<>();
-    final List<Double> dailySnowfallMaxRates = new ArrayList<>();
 }
