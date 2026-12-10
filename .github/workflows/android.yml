@@ -1,4 +1,4 @@
-name: Wetter-WE 2.1 APK
+name: Wetter-WE 2.2 APK
 
 on:
   workflow_dispatch:
@@ -52,20 +52,25 @@ jobs:
             app/src/main/java/com/softstar/wetterwe/WeatherIconMapper.java \
             tools/R.java tools/WeatherIconMapperTest.java
           java -cp build/icon-mapper-test com.softstar.wetterwe.WeatherIconMapperTest
+          mkdir -p build/widget-temperature-test
+          javac -d build/widget-temperature-test \
+            app/src/main/java/com/softstar/wetterwe/WidgetTemperatureFormatter.java \
+            tools/WidgetTemperatureFormatterTest.java
+          java -cp build/widget-temperature-test com.softstar.wetterwe.WidgetTemperatureFormatterTest
 
       - name: APK bauen
         run: gradle :app:clean :app:assembleDebug --stacktrace --warning-mode all
 
       - name: APK benennen und prüfen
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk Wetter-WE-2.1.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Wetter-WE-2.1.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging Wetter-WE-2.1.apk | grep -E "package:|application-label:|launchable-activity:|app-widget"
+          cp app/build/outputs/apk/debug/app-debug.apk Wetter-WE-2.2.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Wetter-WE-2.2.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging Wetter-WE-2.2.apk | grep -E "package:|application-label:|launchable-activity:|app-widget"
 
       - name: APK bereitstellen
         uses: actions/upload-artifact@v4
         with:
-          name: Wetter-WE-2.1-APK
-          path: Wetter-WE-2.1.apk
+          name: Wetter-WE-2.2-APK
+          path: Wetter-WE-2.2.apk
           if-no-files-found: error
           retention-days: 30
