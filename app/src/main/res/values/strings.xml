@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Wetter-WE</string>
-    <string name="screen_title">Wetter-WE 2.1</string>
+    <string name="screen_title">Wetter-WE 2.2</string>
     <string name="city_hint">Ort eingeben, z. B. München</string>
     <string name="search">Wetter laden</string>
     <string name="loading">Wetterdaten werden geladen …</string>
@@ -21,6 +21,6 @@
     <string name="test_temperature">21 °C</string>
     <string name="widget_updated">Stand %1$s Uhr · Antippen zum Öffnen</string>
     <string name="widget_description">Wetter-WE Widget</string>
-    <string name="widget_hourly_title">Die nächsten fünf Stunden</string>
+    <string name="widget_hourly_title">Die nächsten sechs Stunden</string>
     <string name="widget_details_placeholder">Gefühlt -- °C · Wind -- km/h</string>
 </resources>

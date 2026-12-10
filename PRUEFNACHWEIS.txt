@@ -1,14 +1,14 @@
-Wetter-WE 2.1 – Prüfnachweis
+Wetter-WE 2.2 – Prüfnachweis
 
 Projektprüfung: BESTANDEN
-Niederschlagsgrafiken: 6/6, exakt 1/2/3 Reihen
+Widget-Temperaturanzeige: 5/5 bestanden
+Widget-Stundenplätze: 6/6 vollständig
+Stundensymbole: unverändert 58 x 58 dp
 Intensitätsgrenzen: 13/13 bestanden
 Symbolzuordnung: 10/10 bestanden
-Java-Quellen: 9/9 gegen Android/API-Schnittstellenstubs kompiliert
-Detailgeometrie: 4 Spalten, keine Überlappung
-RemoteViews: 64 Views, Tiefe 5, nur erlaubte Klassen
+Geänderter Widget-Datenpfad: gegen Android/API-Schnittstellenstubs kompiliert
+RemoteViews: 68 Views, Tiefe 5, nur erlaubte Klassen
 Vorschau: 1600 x 900 geprüft
-Version: 2.1 (versionCode 21)
+Version: 2.2 (versionCode 22)
 Paket: com.softstar.wetterwe
-Signaturzertifikat: entspricht Wetter-WE 2.0
 Vollständiger Android-Build: AUSSTEHEND, über GitHub Actions vorgesehen

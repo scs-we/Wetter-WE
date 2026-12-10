@@ -121,6 +121,20 @@ if widget_root is not None:
     if depth > 6:
         fail(f"Widget zu tief verschachtelt: Tiefe {depth} (Grenze 6)")
 
+    for slot in range(1, 7):
+        for suffix in ("time", "icon", "temp"):
+            widget_id = f"widget_hour_{slot}_{suffix}"
+            if widget_id not in all_ids:
+                fail(f"Stundenplatz {slot} unvollständig: {widget_id} fehlt")
+
+    hourly_icons = [element for element in widget_root.iter("ImageView")
+                    if re.search(r"widget_hour_[1-6]_icon$",
+                                 element.attrib.get(ANDROID + "id", ""))]
+    for icon in hourly_icons:
+        if icon.attrib.get(ANDROID + "layout_width") != "58dp" or \
+                icon.attrib.get(ANDROID + "layout_height") != "58dp":
+            fail("Größe eines Stundensymbols wurde gegenüber 2.1 verändert")
+
 for stale in (RES / "layout/widget_weather.xml", RES / "xml/weather_widget_info.xml"):
     if stale.exists():
         fail(f"Veraltete parallele Widget-Ressource vorhanden: {stale.relative_to(ROOT)}")
@@ -161,6 +175,17 @@ for path in java_files:
         elif name not in resources.get(kind, set()):
             fail(f"Fehlende Java-Ressource R.{kind}.{name} in {path.relative_to(ROOT)}")
 
+weather_store = JAVA / "com/softstar/wetterwe/WeatherStore.java"
+widget_provider = JAVA / "com/softstar/wetterwe/WetterWidgetProvider.java"
+if weather_store.is_file() and widget_provider.is_file():
+    store_text = weather_store.read_text(encoding="utf-8")
+    provider_text = widget_provider.read_text(encoding="utf-8")
+    temperature_key = '"widget_hourly_temperature_labels"'
+    if temperature_key not in store_text or temperature_key not in provider_text:
+        fail("Direkter Datenpfad für die Widget-Stundentemperaturen fehlt")
+    if "slot < HOUR_TIME_IDS.length" not in provider_text:
+        fail("Widget-Stundenschleife ist nicht an die sechs ID-Plätze gekoppelt")
+
 # Catch the exact class of error that previously broke the build.
 dimension_attributes = {
     "width", "height", "minWidth", "minHeight", "maxWidth", "maxHeight",
@@ -199,8 +224,8 @@ if manifest_root is not None:
 app_gradle = (APP / "build.gradle").read_text(encoding="utf-8") if (APP / "build.gradle").is_file() else ""
 checks = {
     "applicationId 'com.softstar.wetterwe'": "Paketname",
-    "versionCode 21": "versionCode",
-    "versionName '2.1'": "versionName",
+    "versionCode 22": "versionCode",
+    "versionName '2.2'": "versionName",
     "compileSdk 35": "compileSdk",
     "minSdk 26": "minSdk",
     "targetSdk 35": "targetSdk",
@@ -217,7 +242,8 @@ if workflow_path.is_file():
     for needle in (
         "actions/checkout@v5", "actions/setup-java@v5", "android-actions/setup-android@v4",
         "gradle-version: '8.11.1'", "platforms;android-35", "python3 -m pip install --disable-pip-version-check Pillow",
-        "python3 tools/validate_project.py", "tools/WeatherIconMapperTest.java", "Wetter-WE-2.1.apk",
+        "python3 tools/validate_project.py", "tools/WeatherIconMapperTest.java",
+        "tools/WidgetTemperatureFormatterTest.java", "Wetter-WE-2.2.apk",
         "gradle :app:clean :app:assembleDebug", "apksigner", "aapt2", "actions/upload-artifact@v4",
     ):
         if needle not in workflow:

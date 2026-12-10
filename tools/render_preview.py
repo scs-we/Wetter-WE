@@ -4,7 +4,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "WIDGET-VORSCHAU-2.1.png"
+OUT = ROOT / "WIDGET-VORSCHAU-2.2.png"
 ASSETS = ROOT / "app/src/main/res/drawable-nodpi"
 W, H = 1600, 900
 
@@ -64,16 +64,16 @@ d.text((1004, 103), "Regen", font=font(26, True), fill="white")
 d.text((1004, 142), "Gefühlt 1 °C · Wind 24 km/h", font=font(18), fill=(217, 242, 255, 255))
 
 # Hour strip (25%).
-d.text((28, 220), "DIE NÄCHSTEN FÜNF STUNDEN", font=font(17, True), fill=(217, 242, 255, 255))
+d.text((28, 220), "DIE NÄCHSTEN SECHS STUNDEN", font=font(17, True), fill=(217, 242, 255, 255))
 hours = [("22:00", "rain_light", "4°"), ("23:00", "rain_moderate", "4°"),
          ("00:00", "rain_heavy", "3°"), ("01:00", "cloudy", "3°"),
-         ("02:00", "partly_cloudy", "2°")]
+         ("02:00", "partly_cloudy", "2°"), ("03:00", "clear", "1°")]
 card_gap = 12
-card_w = (W - 44 - card_gap * 4) // 5
+hour_card_w = (W - 44 - card_gap * 5) // 6
 y0, y1 = 250, 425
 for i, (tm, ico, temp) in enumerate(hours):
-    x0 = 22 + i * (card_w + card_gap)
-    x1 = x0 + card_w
+    x0 = 22 + i * (hour_card_w + card_gap)
+    x1 = x0 + hour_card_w
     rounded(d, (x0, y0, x1, y1), (10, 61, 117, 78), radius=18)
     d.text(((x0+x1)//2, y0+12), tm, font=font(21, True), fill=(217, 242, 255), anchor="ma")
     place_icon(img, ico, ((x0+x1)//2-47, y0+42, (x0+x1)//2+47, y0+120))
@@ -88,10 +88,11 @@ days = [
     ("Samstag", "cloudy", "4°", "0°", [("06", "fog", "0°"), ("12", "cloudy", "3°"), ("18", "cloudy", "2°"), ("00", "cloudy", "1°")]),
     ("Sonntag", "clear", "7°", "−1°", [("06", "cloudy", "−1°"), ("12", "clear", "6°"), ("18", "partly_cloudy", "3°"), ("00", "cloudy", "0°")]),
 ]
+day_card_w = (W - 44 - card_gap * 4) // 5
 y0, y1 = 474, 878
 for i, (name, ico, hi, lo, points) in enumerate(days):
-    x0 = 22 + i * (card_w + card_gap)
-    x1 = x0 + card_w
+    x0 = 22 + i * (day_card_w + card_gap)
+    x1 = x0 + day_card_w
     rounded(d, (x0, y0, x1, y1), (5, 36, 73, 88), radius=20)
     d.text(((x0+x1)//2, y0+16), name, font=font(25, True), fill="white", anchor="ma")
     place_icon(img, ico, ((x0+x1)//2-58, y0+52, (x0+x1)//2+58, y0+158))

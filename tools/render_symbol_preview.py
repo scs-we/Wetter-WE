@@ -4,7 +4,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "app/src/main/res/drawable-nodpi"
-OUT = ROOT / "WETTERSYMBOLE-2.1-VORSCHAU.png"
+OUT = ROOT / "WETTERSYMBOLE-2.2-VORSCHAU.png"
 items = [
     ("Regen · 1 Reihe", "weather_rain_light.png"),
     ("Regen · 2 Reihen", "weather_rain_moderate.png"),

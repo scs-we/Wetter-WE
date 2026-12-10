@@ -30,6 +30,10 @@ final class WeatherStore {
                 .putString("updated", WeatherText.updatedNow())
                 .putString("hourly_times", joinStrings(data.hourlyTimes))
                 .putString("hourly_temperatures", joinDoubles(data.hourlyTemperatures))
+                // Store the already formatted labels separately for the widget. This keeps the
+                // RemoteViews path independent of parsing persisted floating-point values.
+                .putString("widget_hourly_temperature_labels",
+                        joinTemperatureLabels(data.hourlyTemperatures))
                 .putString("hourly_codes", joinIntegers(data.hourlyCodes))
                 .putString("hourly_rain", joinDoubles(data.hourlyRain))
                 .putString("hourly_snowfall", joinDoubles(data.hourlySnowfall))
@@ -100,6 +104,14 @@ final class WeatherStore {
     private static String joinDoubles(List<Double> values) {
         StringBuilder result = new StringBuilder();
         for (Double value : values) append(result, Double.toString(value));
+        return result.toString();
+    }
+
+    private static String joinTemperatureLabels(List<Double> values) {
+        StringBuilder result = new StringBuilder();
+        for (Double value : values) {
+            append(result, WidgetTemperatureFormatter.format(value));
+        }
         return result.toString();
     }
 

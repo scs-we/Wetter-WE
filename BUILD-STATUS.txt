@@ -1,21 +1,20 @@
-Wetter-WE 2.1 – Build-Status
+Wetter-WE 2.2 – Build-Status
 
 ERFOLGREICH IN DER ARBEITSUMGEBUNG
 - Projekt-/Ressourcenprüfung: bestanden
 - XML/Manifest: bestanden
-- Java 17: 9/9 App-Quellen gegen Android/API-Schnittstellenstubs kompiliert
+- geänderter Widget-Datenpfad: gegen Android/API-Schnittstellenstubs kompiliert
+- Widget-Temperaturtests: 5/5 bestanden
+- Stundenplätze: 6/6 vollständig
+- Stundensymbole: unverändert 58 x 58 dp
 - Niederschlagsgrenzen: 13/13 bestanden
 - Symbolzuordnung: 10/10 bestanden
 - Niederschlags-PNGs: 6/6, exakt 1/2/3 Reihen
-- Vier Detailpunkte pro Tageskarte: rain/snowfall punktgenau verdrahtet
-- Überlappungsprüfung: bestanden
-- RemoteViews: 64 Views, Tiefe 5, nur erlaubte Klassen
-- Signaturschlüssel: identisch mit bereitgestellter Wetter-WE-2.0-APK
+- RemoteViews: 68 Views, Tiefe 5, nur erlaubte Klassen
 - Vorschau: 1600 x 900 gerendert und geprüft
-- Workflow: Pillow-Schritt ergänzt und YAML geparst
 
 NICHT IN DIESER ARBEITSUMGEBUNG AUSGEFÜHRT
-- vollständiger Android-Gradle-Build/APK-Erzeugung (Gradle und Android SDK fehlen; Binärdownloads durch Sandbox blockiert)
+- vollständiger Android-Gradle-Build/APK-Erzeugung (Gradle und Android SDK fehlen)
 - Installation/Laufzeittest auf dem Cozyla-Gerät
 
-Der GitHub-Workflow baut Wetter-WE-2.1.apk mit Java 17, Gradle 8.11.1, AGP 8.9.1 und Android SDK 35 und prüft anschließend Signatur und Paketdaten.
+Der GitHub-Workflow baut Wetter-WE-2.2.apk mit Java 17, Gradle 8.11.1, AGP 8.9.1 und Android SDK 35 und prüft anschließend Signatur und Paketdaten.

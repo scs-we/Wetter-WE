@@ -18,15 +18,15 @@ import java.util.Locale;
 public final class WetterWidgetProvider extends AppWidgetProvider {
     private static final int[] HOUR_TIME_IDS = {
             R.id.widget_hour_1_time, R.id.widget_hour_2_time, R.id.widget_hour_3_time,
-            R.id.widget_hour_4_time, R.id.widget_hour_5_time
+            R.id.widget_hour_4_time, R.id.widget_hour_5_time, R.id.widget_hour_6_time
     };
     private static final int[] HOUR_ICON_IDS = {
             R.id.widget_hour_1_icon, R.id.widget_hour_2_icon, R.id.widget_hour_3_icon,
-            R.id.widget_hour_4_icon, R.id.widget_hour_5_icon
+            R.id.widget_hour_4_icon, R.id.widget_hour_5_icon, R.id.widget_hour_6_icon
     };
     private static final int[] HOUR_TEMP_IDS = {
             R.id.widget_hour_1_temp, R.id.widget_hour_2_temp, R.id.widget_hour_3_temp,
-            R.id.widget_hour_4_temp, R.id.widget_hour_5_temp
+            R.id.widget_hour_4_temp, R.id.widget_hour_5_temp, R.id.widget_hour_6_temp
     };
     private static final int[] DAY_NAME_IDS = {
             R.id.widget_day_1_name, R.id.widget_day_2_name, R.id.widget_day_3_name,
@@ -90,20 +90,23 @@ public final class WetterWidgetProvider extends AppWidgetProvider {
 
     private static void renderHours(RemoteViews views, SharedPreferences prefs) {
         List<String> times = WeatherStore.strings(prefs, "hourly_times");
+        List<String> temperatureLabels = WeatherStore.strings(
+                prefs, "widget_hourly_temperature_labels");
         List<Double> temperatures = WeatherStore.doubles(prefs, "hourly_temperatures");
         List<Integer> codes = WeatherStore.integers(prefs, "hourly_codes");
         List<Double> rain = WeatherStore.doubles(prefs, "hourly_rain");
         List<Double> snowfall = WeatherStore.doubles(prefs, "hourly_snowfall");
-        int available = Math.min(times.size(), Math.min(temperatures.size(), codes.size()));
+        int available = Math.min(times.size(), codes.size());
         int first = firstCurrentHour(times, prefs.getString("current_time", ""), available);
 
-        for (int slot = 0; slot < 5; slot++) {
+        for (int slot = 0; slot < HOUR_TIME_IDS.length; slot++) {
             int index = first + slot;
             if (index < available) {
                 views.setTextViewText(HOUR_TIME_IDS[slot], clock(times.get(index)));
                 views.setImageViewResource(HOUR_ICON_IDS[slot], WeatherIconMapper.drawable(
                         codes.get(index), valueAt(rain, index), valueAt(snowfall, index)));
-                views.setTextViewText(HOUR_TEMP_IDS[slot], compactTemperature(temperatures.get(index)));
+                views.setTextViewText(HOUR_TEMP_IDS[slot], WidgetTemperatureFormatter.labelAt(
+                        temperatureLabels, temperatures, index));
             } else {
                 views.setTextViewText(HOUR_TIME_IDS[slot], "--:--");
                 views.setImageViewResource(HOUR_ICON_IDS[slot], R.drawable.weather_cloudy);
@@ -211,10 +214,6 @@ public final class WetterWidgetProvider extends AppWidgetProvider {
 
     private static String clock(String isoTime) {
         return isoTime != null && isoTime.length() >= 16 ? isoTime.substring(11, 16) : "--:--";
-    }
-
-    private static String compactTemperature(double value) {
-        return String.format(Locale.GERMANY, "%.0f°", value);
     }
 
     private static double maximumForDate(String date, List<String> times, List<Double> values) {

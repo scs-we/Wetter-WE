@@ -1,41 +1,31 @@
-# Wetter-WE 2.1 – gezielte Lesbarkeitskorrektur
+# Wetter-WE 2.2 – Widget-Stundenkorrektur
 
-Diese Fassung baut auf dem zuletzt getesteten Wetter-WE-2.0-Quellstand auf. Geändert wurden ausschließlich der Grundhintergrund, die vier Detailpunkte je Tageskarte und die für ein echtes Update nötige Versionsnummer. Ortssuche, Open-Meteo-Abfrage, Datenspeicherung, Widget-Aktualisierung und die übrigen Layoutbereiche bleiben unverändert.
+Diese Version baut auf Wetter-WE 2.1 auf und ändert gezielt nur die stündliche Vorschau des Widgets.
 
-## Sichtbare Änderungen
+## Änderungen
 
-- Der fast gleichmäßige blau-graue Grundhintergrund behält Farbton und geringe horizontale Abstufung, ist aber klarer wahrnehmbar aufgehellt: `#0A3670` → `#0B3974` → `#0C3E78`.
-- Nur im unteren Tagesverlauf für 06 / 12 / 18 / 00 Uhr wurden Uhrzeiten und Temperaturen vergrößert.
-- Nur dort wird transparente PNG-Randfläche beim Zeichnen entfernt. Dadurch erscheinen die vier Wettersymbole sichtbar größer, ohne die Symbole im Kopf, Stundenverlauf oder in der Tageszusammenfassung zu verändern.
-- Jede Tageskarte bleibt ein einzelnes RemoteViews-sicheres Detailbild. Vier Spalten zu je 60 px, maximal 58 px Symbolbreite und getrennte vertikale Text-/Symbolbänder verhindern Überlappungen.
-
-## Niederschlagsintensität in genau diesen vier Symbolen
-
-`WetterWidgetProvider` übergibt für jeden der vier Zeitpunkte den tatsächlichen stündlichen Open-Meteo-Wert `rain` und `snowfall` an `DailyDetailRenderer`. Dieser ruft für jeden Punkt `WeatherIconMapper` auf. Damit gelten auch unten:
-
-| Niederschlag | 1 Reihe | 2 Reihen | 3 Reihen |
-|---|---:|---:|---:|
-| Regen | unter 2,5 mm/h | 2,5 bis unter 7,5 mm/h | ab 7,5 mm/h |
-| Schnee | unter 0,5 cm/h | 0,5 bis unter 1,5 cm/h | ab 1,5 cm/h |
-
-Wenn keine positive Mengenangabe vorliegt, wird die abgestufte WMO-Wettercode-Intensität verwendet. Gewitter behalten das Blitzsymbol.
+- Die Stundentemperaturen werden beim Speichern bereits als fertige Widget-Anzeigetexte (`6°`, `-2°` usw.) abgelegt. Das Widget muss die gespeicherten Gleitkommawerte dadurch nicht mehr erneut parsen; der beobachtete Rückfall auf durchgehend `0°` wird vermieden.
+- Für bereits vorhandene Daten bleibt ein kompatibler Fallback auf die bisherige Speicherung erhalten.
+- Die Vorschau zeigt jetzt sechs statt fünf aufeinanderfolgende Stunden.
+- Uhrzeit-, Temperatur- und Wettersymbolgrößen bleiben unverändert; insbesondere bleiben die Stundensymbole 58 × 58 dp groß.
+- App-Ansicht, Open-Meteo-Abfrage, aktuelle Temperatur, Tagesprognose, Niederschlagslogik, Widget-Intervall und übrige Gestaltung bleiben unverändert.
 
 ## Updatefähigkeit
 
 - Paketname: `com.softstar.wetterwe` (unverändert)
-- Version: `2.1`, `versionCode 21`
-- Signierung: derselbe enthaltene Schlüssel wie bei der bereitgestellten und getesteten APK 2.0
+- Version: `2.2`, `versionCode 22`
+- Signierung: derselbe enthaltene Schlüssel wie bei 2.0/2.1
 - Widget-Intervall: 30 Minuten (unverändert)
 
-Die aus diesem Projekt gebaute APK kann deshalb als Update über 2.0 installiert werden. Die bestehende App vorher nicht deinstallieren, damit Einstellungen erhalten bleiben.
+Die APK kann als Update installiert werden. Die bestehende App nicht deinstallieren, damit Ort und letzter Datenstand erhalten bleiben.
 
-## Vorschauen
+## Prüfung
 
-- `WIDGET-VORSCHAU-2.1.png`: vollständiges Layout mit hellerem Hintergrund und vergrößertem unteren Tagesverlauf.
-- `WETTERSYMBOLE-2.1-VORSCHAU.png`: sechs Regen-/Schneegrafiken mit 1, 2 und 3 Reihen.
+- Projekt-/Ressourcenprüfung bestanden: 34 XML-Dateien, 10 Java-Dateien, 79 Ressourcen und 57 IDs.
+- Geänderter Widget-Datenpfad mit Java 17 gegen Android-API-Schnittstellenstubs kompiliert.
+- 5/5 Tests für positive, negative, gespeicherte, ältere und fehlende Stundentemperaturen bestanden.
+- 13/13 Niederschlagsgrenztests und 10/10 Symbolzuordnungstests weiterhin bestanden.
+- Sechs vollständige Stundenplätze und unveränderte 58-dp-Symbolgrößen automatisch geprüft.
+- `WIDGET-VORSCHAU-2.2.png` mit 1600 × 900 Pixeln gerendert und visuell geprüft.
 
-## Build
-
-Der Workflow verwendet Java 17, Gradle 8.11.1, Android Gradle Plugin 8.9.1 und Android SDK 35. Pillow wird vor den Bildprüfungen ausdrücklich installiert. Danach folgen Projekt-, Ressourcen-, Niederschlags- und Mapper-Tests, der APK-Build sowie `apksigner`- und `aapt2`-Prüfungen. Das Artefakt heißt `Wetter-WE-2.1-APK`.
-
-Der vollständige lokale Android-Build konnte in der Bearbeitungsumgebung nicht ausgeführt werden, weil Gradle und Android SDK dort fehlen und die offiziellen Binärdownloads durch die Sandbox blockiert wurden. Alle ohne Android SDK möglichen Prüfungen sind in `TESTPROTOKOLL.md` und `BUILD-STATUS.txt` dokumentiert.
+Ein vollständiger Android-Gradle-Build konnte lokal nicht ausgeführt werden, weil Gradle und Android SDK in der Arbeitsumgebung fehlen. Der enthaltene GitHub-Workflow baut `Wetter-WE-2.2.apk` mit Java 17, Gradle 8.11.1, Android Gradle Plugin 8.9.1 und Android SDK 35 und prüft danach Signatur und Paketdaten.
